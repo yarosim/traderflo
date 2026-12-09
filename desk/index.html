@@ -8,28 +8,44 @@
 <title>Strategy Desk: rule builder and paper replay | TraderFlo</title>
 <meta name="description" content="Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only.">
 <link rel="canonical" href="https://yarosim.github.io/traderflo/desk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
 <meta property="og:title" content="Strategy Desk: rule builder and paper replay | TraderFlo">
 <meta property="og:description" content="Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only.">
-<meta property="og:type" content="website">
 <meta property="og:url" content="https://yarosim.github.io/traderflo/desk/">
+<meta property="og:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Strategy Desk: rule builder and paper replay | TraderFlo">
+<meta name="twitter:description" content="Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only.">
+<meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TraderFlo Strategy Desk","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only.","url":"https://yarosim.github.io/traderflo/desk/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Strategy Desk"}]}]}</script>
 <script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
 <script type="module" src="../assets/js/core.js"></script>
 <script type="module" src="../assets/js/desk.js"></script>
+<script src="../assets/js/utm.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="brand" href="../">Trader<span>Flo</span></a>
-<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/" aria-current="page">Strategy Desk</a><a href="../pricing/">Pricing</a></nav>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/" aria-current="page">Strategy Desk</a><a href="../guides/">Guides</a><a href="../pricing/">Pricing</a></nav>
 <div id="authbox" aria-live="polite"></div>
 </div></header>
 <div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
 <main id="main"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Strategy Desk</span></nav>
 <h1>Strategy Desk</h1>
 <div class="desk-warn" role="note"><p><strong>SIMULATED AND EDUCATIONAL ONLY.</strong> Every number on this desk comes from a paper replay of a labelled DEMO session or a CSV you supply. Nothing is sent to a broker, exchange or wallet, and no real order is ever placed. Past or simulated results do not predict future results. Copy-trading, new tokens and leveraged instruments are high-risk and can lose all of your money quickly. This is not a signal or advice.</p></div>
 <p class="lead">Write your entry and exit rules as cards, replay them minute by minute, and see every paper order and every skipped entry with the reason it was skipped.</p>
+<p class="cta-row"><a class="btn" href="../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
+<p>A plain-language tour of the paper replay is in the <a href="../guides/paper-trading-desk/">Strategy Desk guide</a>.</p>
 <p id="d-plan" class="muted" aria-live="polite"></p>
 <div class="ticker" aria-hidden="true"><div class="ticker-move"><span id="d-ticker-text">SIMULATED REPLAY • waiting for data • not a signal • not advice</span></div></div>
 <form id="d-form" class="card desk-bar" aria-label="Replay settings">
@@ -88,13 +104,22 @@
 <button id="d-run-sweep" class="btn small d-run" type="button">Run sweep</button></div></div>
 <div id="d-cmp-out" aria-live="polite"></div></div>
 <div class="notice"><p><strong>How the replay works.</strong> Bars are processed in time order with no look-ahead. Stops are checked before targets inside a bar (the cautious assumption). Headline trades can be long or short with simulated leverage and a margin stop. The DEMO session is generated by our server from a fixed seed: an invented token with invented copy-buy and headline events, so results on it say nothing about any real market. Simulated results leave out real-world liquidity, outages, MEV, partial fills and taxes.</p></div>
+<aside class="card cta-mid"><h2>Position-size calculator</h2><p>Size every position from your stop, in your browser, before you risk money.</p><p><a class="btn" href="../calculator/">Position-size calculator</a></p><p class="muted">Educational tools, not financial advice.</p></aside>
 </div></main>
 <footer class="site"><div class="wrap">
+<h2>Related free tools</h2>
+<ul>
+<li><a href="https://yarosim.github.io/moneywisemastery/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=moneywisemastery">Money Moves Workbook</a> — a car true-cost calculator and budget worksheet. Educational, not financial advice.</li>
+<li><a href="https://yarosim.github.io/yarosecurity/tradebpt/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=tradebpt">Yaro Security paper desk</a> — a separate on-device paper desk and calculators. Not this site's plans.</li>
+</ul>
 <p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
 <p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
 <p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
-<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="../guides/">Guides</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
 <p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
 </div></footer>
+<div id="cta-bar" class="cta-bar" hidden>
+<div class="wrap"><a class="btn" href="../calculator/#calc">Position-size calculator</a> <span class="cta-note">Educational tools, not financial advice.</span></div>
+</div>
 </body>
 </html>

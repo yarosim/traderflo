@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://yarosim.github.io/traderflo/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/markets/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/watchlist/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/calculator/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/journal/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/backtest/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/desk/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/pricing/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/account/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/terms/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/privacy/</loc></url>
-  <url><loc>https://yarosim.github.io/traderflo/risk/</loc></url>
+  <url><loc>https://yarosim.github.io/traderflo/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/markets/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/watchlist/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/calculator/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/journal/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/backtest/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/desk/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/pricing/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/account/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/risk/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/terms/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/privacy/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/position-size-calculator/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/trading-journal-r-multiple/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/sma-crossover-backtest/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/risk-per-trade/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://yarosim.github.io/traderflo/guides/paper-trading-desk/</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>

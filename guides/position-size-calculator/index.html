@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Position size calculator for stocks, forex, and crypto | TraderFlo</title>
+<meta name="description" content="How to size a stock, forex, crypto, or futures position from account size, risk percent, and stop distance. Free calculator, no sign-up. Not financial advice.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/guides/position-size-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Position size calculator for stocks, forex, and crypto | TraderFlo">
+<meta property="og:description" content="How to size a stock, forex, crypto, or futures position from account size, risk percent, and stop distance. Free calculator, no sign-up. Not financial advice.">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/guides/position-size-calculator/">
+<meta property="og:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Position size calculator for stocks, forex, and crypto | TraderFlo">
+<meta name="twitter:description" content="How to size a stock, forex, crypto, or futures position from account size, risk percent, and stop distance. Free calculator, no sign-up. Not financial advice.">
+<meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"Position size"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need an account to use the calculator?","acceptedAnswer":{"@type":"Answer","text":"No. The position-size calculator runs in your browser. Nothing you type is sent to a server."}},{"@type":"Question","name":"Does the calculator include fees?","acceptedAnswer":{"@type":"Answer","text":"No. The size is based on the stop distance you enter. Fees, spread, and slippage can make the loss at the stop larger than this figure."}},{"@type":"Question","name":"Why is the size rounded down?","acceptedAnswer":{"@type":"Answer","text":"So the position risks no more than the dollar amount you set, before fees. Rounding down can make the actual risk smaller than that amount. You still have to check your broker's minimum size."}},{"@type":"Question","name":"Is a worked example on this page a trade to copy?","acceptedAnswer":{"@type":"Answer","text":"No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything."}}]}]}</script>
+<script src="../../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../../assets/js/core.js"></script>
+<script src="../../assets/js/utm.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../markets/">Markets</a><a href="../../watchlist/">Watchlist</a><a href="../../calculator/">Risk calculator</a><a href="../../journal/">Journal</a><a href="../../backtest/">Backtester</a><a href="../../desk/">Strategy Desk</a><a href="../../guides/" aria-current="page">Guides</a><a href="../../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span aria-hidden="true">/</span> <a href="../../guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">Position size</span></nav>
+<h1>Position size for stocks, forex, and crypto</h1>
+<p class="lead">Position size answers one question: if your stop is hit, how large can the position be before the loss passes the amount you chose? The <a href="../../calculator/">free calculator</a> does this in the browser. This page shows the same arithmetic.</p>
+<p class="cta-row"><a class="btn" href="../../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
+<p class="muted">Educational tools, not financial advice. A size is not a reason to take a trade.</p>
+<h2>Dollar risk comes first</h2>
+<p>Pick the percent of the account you are willing to lose if the stop is hit. Dollar risk is account balance times that percent divided by 100. A balance of 10,000 and a risk of 1 percent is 100. The calculator does not choose the percent. The <a href="../risk-per-trade/">risk-per-trade guide</a> is about that choice. It is still not advice.</p>
+<p>The loss per unit is the absolute distance between the entry price and the stop price. If those two prices are the same, there is no stop distance and the calculator will not return a size.</p>
+<aside class="card cta-mid"><h2>Position-size calculator</h2><p>Size every position from your stop, in your browser, before you risk money.</p><p><a class="btn" href="../../calculator/">Position-size calculator</a></p><p class="muted">Educational tools, not financial advice.</p></aside>
+<h2>Stocks and ETFs</h2>
+<p>Shares equal dollar risk divided by the stop distance, rounded down to a whole share. Direction is long when the stop is below the entry, and short when the stop is above it. The formula uses the distance either way.</p>
+<p>Worked arithmetic, not a trade idea: balance 10,000, risk 1 percent, so dollar risk is 100. Entry 50, stop 48, distance 2. Shares = floor(100 / 2) = 50. Position value at the entry is 50 times 50, which is 2,500. Actual risk at the stop is 100, before fees. Nothing here says to buy 50 shares of any stock.</p>
+<h2>Crypto</h2>
+<p>The division is the same as for stocks. The size is then rounded down to the number of decimal places the exchange allows, from 0 to 8. You set that number. If the exchange only allows whole coins, a small dollar risk can round to zero. That means the risk budget is smaller than one coin at that stop. Widen the risk percent or use a closer stop only if that stop still matches your plan. The calculator will not invent a fractional coin your exchange rejects.</p>
+<h2>Forex</h2>
+<p>You enter three extras the stock form does not need: pip size (often 0.0001, and 0.01 for many yen pairs), units per standard lot (often 100,000), and the quote-to-account currency rate (1 when the quote currency is your account currency).</p>
+<p>Pip distance is the stop distance divided by pip size. Pip value for one standard lot is pip size times units per lot times the conversion rate. Risk for one lot is pip distance times that pip value. Lots equal dollar risk divided by risk per lot, rounded down to two decimals.</p>
+<p>Worked arithmetic, not a pair to trade: entry 1.1000, stop 1.0980, pip size 0.0001, so the stop is 20 pips. Units per lot 100,000 and conversion rate 1, so one pip on one lot is 10 in account currency. Risk per lot is 20 times 10, which is 200. Dollar risk 100 buys floor(100 / 200) to two decimals, which is 0.50 lots. If the quote currency is not your account currency, the conversion rate has to be the real rate you look up. This page does not supply one.</p>
+<h2>Futures</h2>
+<p>Contracts equal dollar risk divided by (stop distance in points times the point value of one contract), rounded down. You type the point value. The form's placeholder mentions 50, 20, and 1000 only as examples of how contract specs are written. Confirm the spec with your broker. A wrong point value produces a wrong size.</p>
+<h2>What the number leaves out</h2>
+<ul>
+<li>Fees, spread, and slippage. The loss at a real fill can be larger than the stop distance.</li>
+<li>Gaps. Price can trade through the stop, especially on the open or in a thin market.</li>
+<li>Margin and leverage. The optional leverage field estimates margin as position value divided by leverage. It does not make the trade safer. With leverage you can lose more than you deposit.</li>
+<li>Whether the trade is a good idea. The calculator never sees a reason to enter.</li>
+</ul>
+<p>Open the <a href="../../calculator/#calc">position-size calculator</a>. It does not ask you to sign up. For the journal fields that record the same entry and stop later, see the <a href="../trading-journal-r-multiple/">R-multiple guide</a>.</p>
+
+<h2>Questions</h2>
+<h3>Do I need an account to use the calculator?</h3><p>No. The position-size calculator runs in your browser. Nothing you type is sent to a server.</p>
+<h3>Does the calculator include fees?</h3><p>No. The size is based on the stop distance you enter. Fees, spread, and slippage can make the loss at the stop larger than this figure.</p>
+<h3>Why is the size rounded down?</h3><p>So the position risks no more than the dollar amount you set, before fees. Rounding down can make the actual risk smaller than that amount. You still have to check your broker&#x27;s minimum size.</p>
+<h3>Is a worked example on this page a trade to copy?</h3><p>No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<h2>Related free tools</h2>
+<ul>
+<li><a href="https://yarosim.github.io/moneywisemastery/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=moneywisemastery">Money Moves Workbook</a> — a car true-cost calculator and budget worksheet. Educational, not financial advice.</li>
+<li><a href="https://yarosim.github.io/yarosecurity/tradebpt/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=tradebpt">Yaro Security paper desk</a> — a separate on-device paper desk and calculators. Not this site's plans.</li>
+</ul>
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../../terms/">Terms</a> · <a href="../../privacy/">Privacy</a> · <a href="../../risk/">Risk disclosure</a> · <a href="../../pricing/">Pricing</a> · <a href="../../guides/">Guides</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+<div id="cta-bar" class="cta-bar" hidden>
+<div class="wrap"><a class="btn" href="../../calculator/#calc">Position-size calculator</a> <span class="cta-note">Educational tools, not financial advice.</span></div>
+</div>
+</body>
+</html>

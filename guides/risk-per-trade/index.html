@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>How much to risk per trade, and risk of ruin | TraderFlo</title>
+<meta name="description" content="A plain explanation of risk per trade: how a fixed percent compounds across losses, and what a simple risk-of-ruin formula assumes. Educational, not financial advice.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/guides/risk-per-trade/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="How much to risk per trade, and risk of ruin | TraderFlo">
+<meta property="og:description" content="A plain explanation of risk per trade: how a fixed percent compounds across losses, and what a simple risk-of-ruin formula assumes. Educational, not financial advice.">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/guides/risk-per-trade/">
+<meta property="og:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How much to risk per trade, and risk of ruin | TraderFlo">
+<meta name="twitter:description" content="A plain explanation of risk per trade: how a fixed percent compounds across losses, and what a simple risk-of-ruin formula assumes. Educational, not financial advice.">
+<meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"Risk per trade"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does TraderFlo recommend a risk percent?","acceptedAnswer":{"@type":"Answer","text":"No. The calculator uses the percent you type. This page shows how a fixed percent compounds across a streak of losses. It does not name a correct percent."}},{"@type":"Question","name":"Is the losing-streak table a backtest?","acceptedAnswer":{"@type":"Answer","text":"No. It is (1 minus the risk percent) raised to the number of losses, rounded to two decimal places. Every loss is assumed to be exactly that percent of the equity left at that moment. No market prices are used."}},{"@type":"Question","name":"What is risk of ruin in the model on this page?","acceptedAnswer":{"@type":"Answer","text":"In the even-payoff model, it is the chance of going broke before the bankroll can grow without a ceiling, if every bet is the same size and the win chance never changes. The number is the formula's output for the inputs you assume. It is not a measured rate for any trader."}},{"@type":"Question","name":"Can I lose more than the risk percent?","acceptedAnswer":{"@type":"Answer","text":"Yes. A gap through the stop, a fee, or leverage can make one loss larger than the percent you planned. With leverage, a loss can be larger than the account."}}]}]}</script>
+<script src="../../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../../assets/js/core.js"></script>
+<script src="../../assets/js/utm.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../markets/">Markets</a><a href="../../watchlist/">Watchlist</a><a href="../../calculator/">Risk calculator</a><a href="../../journal/">Journal</a><a href="../../backtest/">Backtester</a><a href="../../desk/">Strategy Desk</a><a href="../../guides/" aria-current="page">Guides</a><a href="../../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span aria-hidden="true">/</span> <a href="../../guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">Risk per trade</span></nav>
+<h1>How much to risk per trade</h1>
+<p class="lead">Risk per trade, on this site, means the percent of the account you would lose if the stop were hit and the fill matched that stop. The <a href="../../calculator/#calc">position-size calculator</a> turns that percent into a position size. It does not tell you which percent to use. Neither does this page.</p>
+<p class="cta-row"><a class="btn" href="../../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
+<p class="muted">Educational tools, not financial advice. Nothing below is a forecast, a backtest, or a record of anyone's trading.</p>
+<h2>What the percent controls</h2>
+<p>Dollar risk is the account times the percent. A larger percent means a larger position for the same stop, and a deeper hole after a loss. A smaller percent means the opposite. There is a cost to each side: too large, and a streak you will eventually see can do serious damage; too small, and costs can eat the idea. This page does not balance that for you, because it does not know your costs, your income, or your tolerance for a drawdown.</p>
+<h2>A streak of losses is arithmetic</h2>
+<p>Suppose every loss removes exactly r of the equity you have at that moment, and nothing else changes. After n losses the fraction left is (1 - r) to the power n. The table uses that formula and rounds the percent remaining to two decimal places. It is not a simulation of prices.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Fraction of equity left after a streak of fixed-percent losses"><table>
+<caption class="muted">Compounding arithmetic on an assumed constant loss percent. Not a market result.</caption>
+<thead><tr><th scope="col">Risk per loss</th><th scope="col">Left after 10 losses</th><th scope="col">Left after 20 losses</th></tr></thead>
+<tbody>
+<tr><th scope="row">1%</th><td>90.44%</td><td>81.79%</td></tr>
+<tr><th scope="row">2%</th><td>81.71%</td><td>66.76%</td></tr>
+<tr><th scope="row">5%</th><td>59.87%</td><td>35.85%</td></tr>
+<tr><th scope="row">10%</th><td>34.87%</td><td>12.16%</td></tr>
+</tbody></table></div>
+<p>Ten losses in a row is not exotic if you take many trades, even when the idea has an edge. The table does not say you will have ten losses. It says what the account looks like if you do, under the strict assumption that each loss is exactly the planned percent. A gap makes it worse. A win between the losses makes it better. The <a href="../position-size-calculator/">position-size guide</a> shows how the percent becomes a share count once you have also chosen a stop.</p>
+<aside class="card cta-mid"><h2>Position-size calculator</h2><p>Size every position from your stop, in your browser, before you risk money.</p><p><a class="btn" href="../../calculator/">Position-size calculator</a></p><p class="muted">Educational tools, not financial advice.</p></aside>
+<h2>Risk of ruin, in one simplified model</h2>
+<p>Risk of ruin is the chance of hitting a bust level before you reach some better outcome. A textbook model from even-money betting, not from a trading study, says this: each bet wins with a fixed chance p and loses with chance 1 - p, the win and the loss are the same size, and you bet a fixed unit. If p is above one half, one formula for the chance of going broke with a bankroll of U units is ((1 - p) / p) raised to U.</p>
+<p>Illustration of that formula only. Assume p is 0.55, so the edge is small, and the bankroll is 20 bets. (1 - 0.55) / 0.55 is 0.45 / 0.55. Raised to the 20th power, that is about 0.018, a bit under 2 in 100. Change the assumption and the output changes. If p is 0.50 or less, (1 - p) / p is 1 or more, and this model says ruin is certain if the betting continues. Those sentences describe the formula. They are not a rate measured on TraderFlo, and TraderFlo has no win-rate statistic to plug in.</p>
+<p>Real trading breaks the model in ways that usually make the tidy number too optimistic. You do not know p. Wins and losses are not equal: that is what an R-multiple is for, and the <a href="../trading-journal-r-multiple/">journal guide</a> shows the formula. Stops are skipped by gaps. Leverage can lose more than the cash in the account. A percent that feels small on one trade is not small across a streak, which is all the table above is saying.</p>
+<h2>What to do with this</h2>
+<p>Write down a percent you could still fund after a long losing streak, using the table as arithmetic, not as a prediction. Put that percent in the <a href="../../calculator/#calc">calculator</a> with your own entry and stop. If the size rounds to zero, the stop is far relative to the risk budget, or the budget is smaller than one unit. Do not raise the percent just to force a size. Pro and Elite plans are not part of this decision: they are not open, and a paid plan would not change the formula.</p>
+
+<h2>Questions</h2>
+<h3>Does TraderFlo recommend a risk percent?</h3><p>No. The calculator uses the percent you type. This page shows how a fixed percent compounds across a streak of losses. It does not name a correct percent.</p>
+<h3>Is the losing-streak table a backtest?</h3><p>No. It is (1 minus the risk percent) raised to the number of losses, rounded to two decimal places. Every loss is assumed to be exactly that percent of the equity left at that moment. No market prices are used.</p>
+<h3>What is risk of ruin in the model on this page?</h3><p>In the even-payoff model, it is the chance of going broke before the bankroll can grow without a ceiling, if every bet is the same size and the win chance never changes. The number is the formula&#x27;s output for the inputs you assume. It is not a measured rate for any trader.</p>
+<h3>Can I lose more than the risk percent?</h3><p>Yes. A gap through the stop, a fee, or leverage can make one loss larger than the percent you planned. With leverage, a loss can be larger than the account.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<h2>Related free tools</h2>
+<ul>
+<li><a href="https://yarosim.github.io/moneywisemastery/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=moneywisemastery">Money Moves Workbook</a> — a car true-cost calculator and budget worksheet. Educational, not financial advice.</li>
+<li><a href="https://yarosim.github.io/yarosecurity/tradebpt/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=tradebpt">Yaro Security paper desk</a> — a separate on-device paper desk and calculators. Not this site's plans.</li>
+</ul>
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../../terms/">Terms</a> · <a href="../../privacy/">Privacy</a> · <a href="../../risk/">Risk disclosure</a> · <a href="../../pricing/">Pricing</a> · <a href="../../guides/">Guides</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+<div id="cta-bar" class="cta-bar" hidden>
+<div class="wrap"><a class="btn" href="../../calculator/#calc">Position-size calculator</a> <span class="cta-note">Educational tools, not financial advice.</span></div>
+</div>
+</body>
+</html>
