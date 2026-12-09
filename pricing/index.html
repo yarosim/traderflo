@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="brand" href="../">Trader<span>Flo</span></a>
-<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../pricing/" aria-current="page">Pricing</a></nav>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/">Strategy Desk</a><a href="../pricing/" aria-current="page">Pricing</a></nav>
 <div id="authbox" aria-live="polite"></div>
 </div></header>
 <div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
@@ -32,9 +32,9 @@
 <p><span class="toggle" role="group" aria-label="Billing period"><button type="button" data-interval="month" aria-pressed="true">Monthly</button><button type="button" data-interval="year" aria-pressed="false">Yearly</button></span></p>
 <p id="billing-note" class="notice" aria-live="polite"></p>
 <div class="grid g3">
-<div class="card plan"><h2>Free</h2><p class="price">$0</p><ul class="check"><li>Risk calculator, unlimited</li><li>Live charts and screeners</li><li>10 watchlist symbols</li><li>Journal: 30 new trades / month, basic stats</li><li>3 backtests / day, SMA crossover, 1,000 bars</li><li>CSV import and export</li></ul><a class="btn" href="../account/#signup">Create free account</a></div>
-<div class="card plan featured"><h2>Pro</h2><p class="price" id="price-pro">Price coming soon</p><ul class="check"><li>Everything in Free</li><li>100 watchlist symbols</li><li>Unlimited journal trades</li><li>Advanced analytics: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</li><li>50 backtests / day, 5,000 bars</li><li>SMA, EMA, RSI and Donchian strategies</li></ul><button id="buy-pro" class="btn" type="button" disabled>Coming soon</button></div>
-<div class="card plan"><h2>Elite</h2><p class="price" id="price-elite">Price coming soon</p><ul class="check"><li>Everything in Pro</li><li>500 watchlist symbols</li><li>300 backtests / day, 20,000 bars</li><li>Parameter sweeps up to 100 combinations</li></ul><button id="buy-elite" class="btn" type="button" disabled>Coming soon</button></div>
+<div class="card plan"><h2>Free</h2><p class="price">$0</p><ul class="check"><li>Risk calculator, unlimited</li><li>Live charts and screeners</li><li>10 watchlist symbols</li><li>Journal: 30 new trades / month, basic stats</li><li>3 backtests / day, SMA crossover, 1,000 bars</li><li>Strategy Desk: 1 saved rule set, 6 rule types, DEMO replay</li><li>CSV import and export</li></ul><a class="btn" href="../account/#signup">Create free account</a></div>
+<div class="card plan featured"><h2>Pro</h2><p class="price" id="price-pro">Price coming soon</p><ul class="check"><li>Everything in Free</li><li>100 watchlist symbols</li><li>Unlimited journal trades</li><li>Advanced analytics: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</li><li>50 backtests / day, 5,000 bars</li><li>SMA, EMA, RSI and Donchian strategies</li><li>Strategy Desk: 10 rule sets, all 8 rule types, replay your own CSV</li></ul><button id="buy-pro" class="btn" type="button" disabled>Coming soon</button></div>
+<div class="card plan"><h2>Elite</h2><p class="price" id="price-elite">Price coming soon</p><ul class="check"><li>Everything in Pro</li><li>500 watchlist symbols</li><li>300 backtests / day, 20,000 bars</li><li>Parameter sweeps up to 100 combinations</li><li>Strategy Desk: unlimited rule sets, rule-value sweeps, compare up to 5 rule sets</li></ul><button id="buy-elite" class="btn" type="button" disabled>Coming soon</button></div>
 </div>
 <p id="p-msg" class="msg" role="status" aria-live="polite"></p>
 <h2>Compare plans</h2>
@@ -52,6 +52,10 @@
 <tr><th scope="row">Bars per backtest</th><td>1,000</td><td>5,000</td><td>20,000</td></tr>
 <tr><th scope="row">Backtest strategies</th><td>SMA crossover</td><td>SMA, EMA, RSI mean reversion, Donchian breakout</td><td>All four</td></tr>
 <tr><th scope="row">Parameter sweep (optimisation grid)</th><td>–</td><td>–</td><td>Up to 100 combinations</td></tr>
+<tr><th scope="row">Strategy Desk: saved rule sets</th><td>1</td><td>10</td><td>Unlimited</td></tr>
+<tr><th scope="row">Strategy Desk: rule types</th><td>Copy trigger, floor, sizing, stop, take profit, time limit</td><td>All 8, adds trailing stop and headline filter</td><td>All 8</td></tr>
+<tr><th scope="row">Strategy Desk: paper replay data</th><td>Synthetic DEMO session, 20 replays / day</td><td>DEMO or your CSV, 10,000 bars, 100 replays / day</td><td>DEMO or your CSV, 25,000 bars, 500 replays / day</td></tr>
+<tr><th scope="row">Strategy Desk: sweeps and comparisons</th><td>–</td><td>–</td><td>Sweep up to 100 combinations; compare up to 5 rule sets</td></tr>
 </tbody></table></div>
 <h2>Billing terms</h2>
 <p>Paid plans will be billed by Stripe as recurring subscriptions, monthly or yearly, and can be cancelled any time from your Account page; access continues to the end of the paid period. TraderFlo never sees your card number.</p>

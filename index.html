@@ -22,7 +22,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="brand" href="./">Trader<span>Flo</span></a>
-<nav class="main" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="./markets/">Markets</a><a href="./watchlist/">Watchlist</a><a href="./calculator/">Risk calculator</a><a href="./journal/">Journal</a><a href="./backtest/">Backtester</a><a href="./pricing/">Pricing</a></nav>
+<nav class="main" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="./markets/">Markets</a><a href="./watchlist/">Watchlist</a><a href="./calculator/">Risk calculator</a><a href="./journal/">Journal</a><a href="./backtest/">Backtester</a><a href="./desk/">Strategy Desk</a><a href="./pricing/">Pricing</a></nav>
 <div id="authbox" aria-live="polite"></div>
 </div></header>
 <div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="./risk/">Risk disclosure</a></div></div>
@@ -36,6 +36,7 @@
 <div class="card"><h3>Position-size calculator</h3><p>Shares, coins, forex lots or futures contracts from your account size, risk % and stop distance, with reward-to-risk and margin.</p><a href="calculator/">Open the calculator</a></div>
 <div class="card"><h3>Trade journal</h3><p>Log entries, stops, exits and fees. TraderFlo works out P&amp;L, R-multiples, win rate and averages. Import or export CSV any time.</p><a href="journal/">Open the journal</a></div>
 <div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with fees.</p><a href="backtest/">Open the backtester</a></div>
+<div class="card"><h3>Strategy Desk (paper only)</h3><p>Write entry and exit rules as cards, then replay them minute by minute on a labelled DEMO session or your own CSV. See every paper order, every skipped entry and why.</p><a href="desk/">Open the Strategy Desk</a></div>
 <div class="card"><h3>Live markets</h3><p>Interactive charts and screeners for US stocks, ETFs, forex and crypto, from TradingView's free widgets.</p><a href="markets/">Open markets</a></div>
 <div class="card"><h3>Watchlist</h3><p>Save the symbols you follow and see live quotes in one place.</p><a href="watchlist/">Open the watchlist</a></div>
 <div class="card"><h3>Your data stays yours</h3><p>Each account only ever sees its own rows. Export everything as CSV, or delete your account and data in one click.</p><a href="privacy/">Privacy</a></div>
@@ -56,6 +57,10 @@
 <tr><th scope="row">Bars per backtest</th><td>1,000</td><td>5,000</td><td>20,000</td></tr>
 <tr><th scope="row">Backtest strategies</th><td>SMA crossover</td><td>SMA, EMA, RSI mean reversion, Donchian breakout</td><td>All four</td></tr>
 <tr><th scope="row">Parameter sweep (optimisation grid)</th><td>–</td><td>–</td><td>Up to 100 combinations</td></tr>
+<tr><th scope="row">Strategy Desk: saved rule sets</th><td>1</td><td>10</td><td>Unlimited</td></tr>
+<tr><th scope="row">Strategy Desk: rule types</th><td>Copy trigger, floor, sizing, stop, take profit, time limit</td><td>All 8, adds trailing stop and headline filter</td><td>All 8</td></tr>
+<tr><th scope="row">Strategy Desk: paper replay data</th><td>Synthetic DEMO session, 20 replays / day</td><td>DEMO or your CSV, 10,000 bars, 100 replays / day</td><td>DEMO or your CSV, 25,000 bars, 500 replays / day</td></tr>
+<tr><th scope="row">Strategy Desk: sweeps and comparisons</th><td>–</td><td>–</td><td>Sweep up to 100 combinations; compare up to 5 rule sets</td></tr>
 </tbody></table></div>
 <p><a href="pricing/">See pricing</a></p>
 <div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical and leave out slippage, taxes and liquidity.</p></div>
