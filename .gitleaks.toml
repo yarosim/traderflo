@@ -1,0 +1,7 @@
+# gitleaks config: default rules plus one narrow allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Supabase publishable (client) key is public by design; data is protected by row-level security"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]{20,}$''']

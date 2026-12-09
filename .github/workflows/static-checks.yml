@@ -1,0 +1,57 @@
+# TraderFlo checks. Free public actions only, pinned to commit SHAs.
+name: static-checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: gitleaks (full history, redacted)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git . --redact --no-banner --exit-code 1
+      - name: Block API keys and server secrets in the repo
+        run: |
+          if grep -rIEn '(sk|rk)_(live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|sb_secret_[A-Za-z0-9_-]{10,}|"role" *: *"service_role"|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{36}|-----BEGIN (RSA |EC )?PRIVATE KEY-----' --exclude-dir=.git --exclude-dir=test .; then echo "::error::secret-like string found"; exit 1; fi
+  site-checks:
+    name: site-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Every page has CSP meta, viewport, lang and one h1
+        run: |
+          fail=0
+          for f in $(git ls-files '*.html'); do
+            grep -q 'Content-Security-Policy' "$f" || { echo "CSP missing: $f"; fail=1; }
+            grep -q 'name="viewport"' "$f" || { echo "viewport missing: $f"; fail=1; }
+            grep -q '<html lang=' "$f" || { echo "lang missing: $f"; fail=1; }
+            [ "$(grep -o '<h1' "$f" | wc -l)" = "1" ] || { echo "need exactly one h1: $f"; fail=1; }
+            if grep -qE ' style="| on[a-z]+="' "$f"; then echo "inline style or handler (blocked by CSP): $f"; fail=1; fi
+          done
+          exit $fail
+      - name: External scripts must have SRI (TraderFlo loads none)
+        run: |
+          bad=$(grep -rIEho '<script[^>]+src="https?://[^"]+"[^>]*>' --include=*.html . | grep -v 'integrity=' || true)
+          if [ -n "$bad" ]; then echo "$bad"; echo "::error::external script without integrity="; exit 1; fi
+      - name: No downloadable product files in the public site
+        run: |
+          if git ls-files | grep -Ei '[.](pdf|epub|docx|zip)$'; then echo "::error::paid/download file committed"; exit 1; fi
+      - name: Worker unit tests
+        working-directory: worker
+        run: npm test
+      - name: Link check (lychee)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --accept 200,206,403,429 --root-dir "${{ github.workspace }}" --exclude 'yarosim\.github\.io/traderflo' --exclude-path 404.html --exclude 'tradingview\.com' --exclude 'github\.com/yarosim/traderflo/security' './**/*.html'
+          fail: true

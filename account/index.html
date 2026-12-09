@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Account | TraderFlo</title>
+<meta name="description" content="Sign up, sign in and manage your TraderFlo plan and data.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/account/">
+<meta property="og:title" content="Account | TraderFlo">
+<meta property="og:description" content="Sign up, sign in and manage your TraderFlo plan and data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/account/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../assets/js/core.js"></script>
+<script type="module" src="../assets/js/account.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Account</h1>
+<p id="a-msg" class="msg" role="status" aria-live="polite"></p>
+<div id="a-out" class="grid g2">
+<form id="su-form" class="card" aria-labelledby="su-h"><h2 id="su-h">Create a free account</h2>
+<p><label for="su-email">Email</label><input id="su-email" name="email" type="email" autocomplete="email" required></p>
+<p><label for="su-pass">Password (at least 10 characters)</label><input id="su-pass" name="password" type="password" autocomplete="new-password" minlength="10" required></p>
+<p><input id="su-agree" name="agree" type="checkbox" required> <label for="su-agree" class="inline">I accept the <a href="../terms/">Terms</a> and <a href="../risk/">Risk Disclosure</a> and have read the <a href="../privacy/">Privacy Policy</a>.</label></p>
+<button class="btn" type="submit">Create account</button>
+<p class="muted">We send one confirmation email. After you click its link, come back here and sign in.</p>
+</form>
+<form id="si-form" class="card" aria-labelledby="si-h"><h2 id="si-h">Sign in</h2>
+<p><label for="si-email">Email</label><input id="si-email" name="email" type="email" autocomplete="email" required></p>
+<p><label for="si-pass">Password</label><input id="si-pass" name="password" type="password" autocomplete="current-password" required></p>
+<button class="btn" type="submit">Sign in</button> <button id="reset" class="btn secondary" type="button">Forgot password</button>
+</form>
+</div>
+<div id="a-in" class="hidden">
+<div class="card"><h2>Your plan</h2>
+<p>Signed in as <strong id="a-email"></strong>. Plan: <span class="badge" id="a-tier"></span></p>
+<ul id="a-limits"></ul>
+<p><a class="btn" href="../pricing/">See plans</a> <button id="a-manage" class="btn secondary hidden" type="button">Manage billing</button> <button id="signout" class="btn secondary" type="button">Sign out</button></p>
+</div>
+<div class="card"><h2>Your data</h2>
+<p>Export your journal as CSV from the <a href="../journal/">Journal</a> page. Deleting your account permanently removes your profile, watchlist, journal and backtest history.</p>
+<button id="delete" class="btn danger" type="button">Delete my account and data</button>
+</div>
+</div>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

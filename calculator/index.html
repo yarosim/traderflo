@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Position-size and risk calculator | TraderFlo</title>
+<meta name="description" content="Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk % and stop.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/calculator/">
+<meta property="og:title" content="Position-size and risk calculator | TraderFlo">
+<meta property="og:description" content="Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk % and stop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/calculator/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../assets/js/core.js"></script>
+<script type="module" src="../assets/js/calculator.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/" aria-current="page">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Position-size and risk calculator</h1>
+<p class="lead">Size a trade from the most you are willing to lose. Works without an account. Nothing you type leaves your browser.</p>
+<form id="calc" class="card" novalidate>
+<div class="row">
+<div><label for="c-market">Market</label><select id="c-market"><option value="stock">Stocks / ETFs</option><option value="crypto">Crypto</option><option value="forex">Forex</option><option value="futures">Futures</option></select></div>
+<div><label for="c-balance">Account balance</label><input id="c-balance" type="number" inputmode="decimal" min="0" step="any" value="10000"></div>
+<div><label for="c-risk">Risk per trade (%)</label><input id="c-risk" type="number" inputmode="decimal" min="0" max="100" step="any" value="1"></div>
+</div>
+<div class="row">
+<div><label for="c-entry">Entry price</label><input id="c-entry" type="number" inputmode="decimal" min="0" step="any" value="100"></div>
+<div><label for="c-stop">Stop-loss price</label><input id="c-stop" type="number" inputmode="decimal" min="0" step="any" value="95"></div>
+<div><label for="c-target">Target price (optional)</label><input id="c-target" type="number" inputmode="decimal" min="0" step="any" value="110"></div>
+<div><label for="c-leverage">Leverage (optional, e.g. 2)</label><input id="c-leverage" type="number" inputmode="decimal" min="0" step="any"></div>
+</div>
+<div class="row" data-for="crypto"><div><label for="c-decimals">Decimal places allowed by your exchange</label><input id="c-decimals" type="number" min="0" max="8" step="1" value="4"></div></div>
+<div class="row" data-for="forex">
+<div><label for="c-pip">Pip size (0.0001; 0.01 for JPY pairs)</label><input id="c-pip" type="number" step="any" value="0.0001"></div>
+<div><label for="c-lot">Units per standard lot</label><input id="c-lot" type="number" step="any" value="100000"></div>
+<div><label for="c-conv">Quote-to-account currency rate (1 if quote is your currency)</label><input id="c-conv" type="number" step="any" value="1"></div>
+</div>
+<div class="row" data-for="futures"><div><label for="c-pointvalue">Point value per contract (e.g. ES 50, NQ 20, CL 1000)</label><input id="c-pointvalue" type="number" step="any" value="50"></div></div>
+<button class="btn" type="submit">Calculate</button>
+</form>
+<h2>Result</h2>
+<div id="calc-out" aria-live="polite"></div>
+<p class="muted">Sizes are rounded down. Check your broker's contract specs, minimum order size, fees and margin rules before trading.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

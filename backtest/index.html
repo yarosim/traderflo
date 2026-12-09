@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Strategy backtester | TraderFlo</title>
+<meta name="description" content="Backtest SMA, EMA, RSI and breakout rules on your own CSV price data. No look-ahead, fees included. Hypothetical results only.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/backtest/">
+<meta property="og:title" content="Strategy backtester | TraderFlo">
+<meta property="og:description" content="Backtest SMA, EMA, RSI and breakout rules on your own CSV price data. No look-ahead, fees included. Hypothetical results only.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/backtest/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../assets/js/core.js"></script>
+<script type="module" src="../assets/js/backtest.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/" aria-current="page">Backtester</a><a href="../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Backtester</h1>
+<p class="lead">Test a simple long-only rule on daily or intraday bars you supply as CSV (columns: date, open, high, low, close). Signals are taken at a bar's close and filled at the next bar's open, with your fee per side.</p>
+<div id="bt-signed-out" class="notice hidden"><p>Backtests run on our server so plan limits can be enforced. <a href="../account/#signup">Create a free account</a> (3 backtests a day) or <a href="../account/">sign in</a>.</p></div>
+<p id="bt-plan" class="muted"></p>
+<div class="grid g2">
+<div class="card"><h2>1. Price data</h2>
+<p><label for="bt-file">Upload CSV (under 3 MB)</label><input id="bt-file" type="file" accept=".csv,text/csv"></p>
+<p><label for="bt-paste">Or paste CSV</label><textarea id="bt-paste" placeholder="date,open,high,low,close"></textarea></p>
+<p><button id="bt-paste-load" class="btn small secondary" type="button">Load pasted data</button> <button id="bt-demo" class="btn small secondary" type="button">Use synthetic demo data</button></p>
+<p id="bt-data-info" class="muted" aria-live="polite">No data loaded.</p>
+<p class="muted">Tip: many brokers and data sites let you download daily OHLC history as CSV. Make sure you have the right to use the data you upload.</p>
+</div>
+<form id="bt-form" class="card"><h2>2. Strategy</h2>
+<div class="row"><div><label for="bt-strategy">Strategy</label><select id="bt-strategy"><option value="sma_cross">SMA crossover (all plans)</option><option value="ema_cross">EMA crossover (Pro, Elite)</option><option value="rsi_reversion">RSI mean reversion (Pro, Elite)</option><option value="donchian_breakout">Donchian breakout (Pro, Elite)</option></select></div>
+<div><label for="bt-fee">Fee per side (basis points; 10 = 0.10%)</label><input id="bt-fee" type="number" min="0" max="500" step="any" value="10"></div></div>
+<div id="bt-params" class="row"></div>
+<p><input id="bt-sweep" type="checkbox"> <label for="bt-sweep" class="muted" class="inline">Parameter sweep (Elite, up to 100 combinations)</label></p>
+<div id="bt-sweep-fields" class="row hidden"></div>
+<button id="bt-run" class="btn" type="submit">Run backtest</button>
+</form>
+</div>
+<p id="bt-msg" class="msg" role="status" aria-live="polite"></p>
+<div id="bt-out" aria-live="polite"></div>
+<div class="notice"><p><strong>Hypothetical results.</strong> Backtests ignore slippage, spreads beyond your fee, taxes, borrowing costs and liquidity, and assume fills at the open. A rule that worked on past data may not work in the future. This is not a recommendation to trade.</p></div>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

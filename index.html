@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-base="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>TraderFlo: risk calculator, trade journal and backtester for retail traders</title>
+<meta name="description" content="Free trading tools: position-size calculator, trade journal with P&amp;L stats, simple strategy backtests and live TradingView charts. Educational only.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/">
+<meta property="og:title" content="TraderFlo: risk calculator, trade journal and backtester for retail traders">
+<meta property="og:description" content="Free trading tools: position-size calculator, trade journal with P&amp;L stats, simple strategy backtests and live TradingView charts. Educational only.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/css/style.css">
+<script src="./assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="./assets/js/core.js"></script>
+<script type="module" src="./assets/js/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="./">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="./markets/">Markets</a><a href="./watchlist/">Watchlist</a><a href="./calculator/">Risk calculator</a><a href="./journal/">Journal</a><a href="./backtest/">Backtester</a><a href="./pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="./risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Plan the risk. Log the trade. Test the idea.</h1>
+<p class="lead">TraderFlo is a free toolkit for self-directed traders: size every position from your stop, keep an honest trade journal, and backtest simple rules on your own data before risking money.</p>
+<p><a class="btn" href="account/#signup">Create a free account</a> <a class="btn secondary" href="calculator/">Try the risk calculator (no sign-up)</a></p>
+<div id="tape" data-h="h-tape" aria-label="Market ticker"></div>
+<h2>What you can do today</h2>
+<div class="grid g3">
+<div class="card"><h3>Position-size calculator</h3><p>Shares, coins, forex lots or futures contracts from your account size, risk % and stop distance, with reward-to-risk and margin.</p><a href="calculator/">Open the calculator</a></div>
+<div class="card"><h3>Trade journal</h3><p>Log entries, stops, exits and fees. TraderFlo works out P&amp;L, R-multiples, win rate and averages. Import or export CSV any time.</p><a href="journal/">Open the journal</a></div>
+<div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with fees.</p><a href="backtest/">Open the backtester</a></div>
+<div class="card"><h3>Live markets</h3><p>Interactive charts and screeners for US stocks, ETFs, forex and crypto, from TradingView's free widgets.</p><a href="markets/">Open markets</a></div>
+<div class="card"><h3>Watchlist</h3><p>Save the symbols you follow and see live quotes in one place.</p><a href="watchlist/">Open the watchlist</a></div>
+<div class="card"><h3>Your data stays yours</h3><p>Each account only ever sees its own rows. Export everything as CSV, or delete your account and data in one click.</p><a href="privacy/">Privacy</a></div>
+</div>
+<h2>Plans</h2>
+<p>Free works fully today. Pro and Elite raise the limits and add advanced analytics; they open soon.</p>
+<div class="table-wrap"><table>
+<caption class="muted">What each plan includes. Limits are enforced on our servers.</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">Elite</th></tr></thead>
+<tbody>
+<tr><th scope="row">Live charts, quotes and screeners (TradingView widgets)</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Position-size and risk calculator (stocks, crypto, forex, futures)</th><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th scope="row">Saved watchlist symbols</th><td>10</td><td>100</td><td>500</td></tr>
+<tr><th scope="row">Trade journal</th><td>30 new trades per month</td><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th scope="row">Journal stats</th><td>Basic: P&amp;L, win rate, averages</td><td>Advanced: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</td><td>Advanced</td></tr>
+<tr><th scope="row">CSV import and export</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Backtests per 24 hours</th><td>3</td><td>50</td><td>300</td></tr>
+<tr><th scope="row">Bars per backtest</th><td>1,000</td><td>5,000</td><td>20,000</td></tr>
+<tr><th scope="row">Backtest strategies</th><td>SMA crossover</td><td>SMA, EMA, RSI mean reversion, Donchian breakout</td><td>All four</td></tr>
+<tr><th scope="row">Parameter sweep (optimisation grid)</th><td>–</td><td>–</td><td>Up to 100 combinations</td></tr>
+</tbody></table></div>
+<p><a href="pricing/">See pricing</a></p>
+<div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical and leave out slippage, taxes and liquidity.</p></div>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="./terms/">Terms</a> · <a href="./privacy/">Privacy</a> · <a href="./risk/">Risk disclosure</a> · <a href="./pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Pricing: Free, Pro and Elite | TraderFlo</title>
+<meta name="description" content="Free plan available now. Pro and Elite add higher limits, more backtest strategies and advanced journal analytics.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/pricing/">
+<meta property="og:title" content="Pricing: Free, Pro and Elite | TraderFlo">
+<meta property="og:description" content="Free plan available now. Pro and Elite add higher limits, more backtest strategies and advanced journal analytics.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/pricing/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../assets/js/core.js"></script>
+<script type="module" src="../assets/js/pricing.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../pricing/" aria-current="page">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Pricing</h1>
+<p class="lead">Start free, no card needed. Paid plans raise limits; they never unlock "signals".</p>
+<p><span class="toggle" role="group" aria-label="Billing period"><button type="button" data-interval="month" aria-pressed="true">Monthly</button><button type="button" data-interval="year" aria-pressed="false">Yearly</button></span></p>
+<p id="billing-note" class="notice" aria-live="polite"></p>
+<div class="grid g3">
+<div class="card plan"><h2>Free</h2><p class="price">$0</p><ul class="check"><li>Risk calculator, unlimited</li><li>Live charts and screeners</li><li>10 watchlist symbols</li><li>Journal: 30 new trades / month, basic stats</li><li>3 backtests / day, SMA crossover, 1,000 bars</li><li>CSV import and export</li></ul><a class="btn" href="../account/#signup">Create free account</a></div>
+<div class="card plan featured"><h2>Pro</h2><p class="price" id="price-pro">Price coming soon</p><ul class="check"><li>Everything in Free</li><li>100 watchlist symbols</li><li>Unlimited journal trades</li><li>Advanced analytics: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</li><li>50 backtests / day, 5,000 bars</li><li>SMA, EMA, RSI and Donchian strategies</li></ul><button id="buy-pro" class="btn" type="button" disabled>Coming soon</button></div>
+<div class="card plan"><h2>Elite</h2><p class="price" id="price-elite">Price coming soon</p><ul class="check"><li>Everything in Pro</li><li>500 watchlist symbols</li><li>300 backtests / day, 20,000 bars</li><li>Parameter sweeps up to 100 combinations</li></ul><button id="buy-elite" class="btn" type="button" disabled>Coming soon</button></div>
+</div>
+<p id="p-msg" class="msg" role="status" aria-live="polite"></p>
+<h2>Compare plans</h2>
+<div class="table-wrap"><table>
+<caption class="muted">What each plan includes. Limits are enforced on our servers.</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">Elite</th></tr></thead>
+<tbody>
+<tr><th scope="row">Live charts, quotes and screeners (TradingView widgets)</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Position-size and risk calculator (stocks, crypto, forex, futures)</th><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th scope="row">Saved watchlist symbols</th><td>10</td><td>100</td><td>500</td></tr>
+<tr><th scope="row">Trade journal</th><td>30 new trades per month</td><td>Unlimited</td><td>Unlimited</td></tr>
+<tr><th scope="row">Journal stats</th><td>Basic: P&amp;L, win rate, averages</td><td>Advanced: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</td><td>Advanced</td></tr>
+<tr><th scope="row">CSV import and export</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Backtests per 24 hours</th><td>3</td><td>50</td><td>300</td></tr>
+<tr><th scope="row">Bars per backtest</th><td>1,000</td><td>5,000</td><td>20,000</td></tr>
+<tr><th scope="row">Backtest strategies</th><td>SMA crossover</td><td>SMA, EMA, RSI mean reversion, Donchian breakout</td><td>All four</td></tr>
+<tr><th scope="row">Parameter sweep (optimisation grid)</th><td>–</td><td>–</td><td>Up to 100 combinations</td></tr>
+</tbody></table></div>
+<h2>Billing terms</h2>
+<p>Paid plans will be billed by Stripe as recurring subscriptions, monthly or yearly, and can be cancelled any time from your Account page; access continues to the end of the paid period. TraderFlo never sees your card number.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

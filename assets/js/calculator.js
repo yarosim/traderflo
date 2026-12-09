@@ -1,0 +1,47 @@
+import { $, fmt } from './core.js';
+const f = $('#calc'), out = $('#calc-out'), mk = $('#c-market');
+function show() {
+  const m = mk.value;
+  document.querySelectorAll('[data-for]').forEach(n => n.classList.toggle('hidden', !n.dataset.for.split(' ').includes(m)));
+}
+mk.addEventListener('change', () => { show(); compute(); });
+const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; };
+function compute() {
+  const m = mk.value, bal = num('#c-balance'), riskPct = num('#c-risk'), entry = num('#c-entry'), stop = num('#c-stop'), target = num('#c-target');
+  const lines = [];
+  if (!(bal > 0) || !(riskPct > 0) || !(entry > 0) || !(stop > 0)) { out.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Enter balance, risk %, entry and stop to see your size.' })); return; }
+  if (riskPct > 100) { out.textContent = 'Risk % must be 100 or less.'; return; }
+  const riskAmt = bal * riskPct / 100, dist = Math.abs(entry - stop), side = stop < entry ? 'long' : 'short';
+  if (dist === 0) { out.textContent = 'Stop must differ from entry.'; return; }
+  let size, unit, value, riskPerUnit;
+  if (m === 'stock' || m === 'crypto') {
+    riskPerUnit = dist; size = riskAmt / riskPerUnit;
+    if (m === 'stock') size = Math.floor(size);
+    else { const dp = Math.max(0, Math.min(8, parseInt($('#c-decimals').value || '4', 10))); size = Math.floor(size * 10 ** dp) / 10 ** dp; }
+    unit = m === 'stock' ? 'shares' : 'coins'; value = size * entry;
+  } else if (m === 'forex') {
+    const pip = num('#c-pip') || 0.0001, lot = num('#c-lot') || 100000, conv = num('#c-conv') || 1;
+    const pips = dist / pip, pipValueLot = pip * lot * conv;
+    riskPerUnit = pips * pipValueLot; size = Math.floor(riskAmt / riskPerUnit * 100) / 100; unit = 'lots';
+    value = size * lot * entry * conv;
+    lines.push(['Stop distance', fmt(pips, 1) + ' pips'], ['Pip value per lot', fmt(pipValueLot) + ' (account currency)']);
+  } else {
+    const pv = num('#c-pointvalue');
+    if (!(pv > 0)) { out.textContent = 'Enter the contract point value (for example 50 for ES).'; return; }
+    riskPerUnit = dist * pv; size = Math.floor(riskAmt / riskPerUnit); unit = 'contracts'; value = size * entry * pv;
+  }
+  const actualRisk = size * riskPerUnit;
+  lines.unshift(['Direction', side === 'long' ? 'Long (stop below entry)' : 'Short (stop above entry)'], ['Max risk', fmt(riskAmt) + ' (' + fmt(riskPct) + '% of balance)'], ['Position size', fmt(size, m === 'crypto' ? 4 : m === 'forex' ? 2 : 0) + ' ' + unit], ['Actual risk at stop', fmt(actualRisk)], ['Position value', fmt(value)]);
+  if (target > 0) {
+    const reward = Math.abs(target - entry), wrong = side === 'long' ? target <= entry : target >= entry;
+    lines.push(['Reward : risk', wrong ? 'Target is on the wrong side of entry' : fmt(reward / dist) + ' : 1']);
+    if (!wrong) lines.push(['Profit at target', fmt(actualRisk * reward / dist)]);
+  }
+  const lev = num('#c-leverage'); if (lev > 0) lines.push(['Margin needed at ' + fmt(lev, 0) + 'x', fmt(value / lev)]);
+  if (size <= 0) lines.push(['Note', 'Your risk budget is smaller than one ' + unit.replace(/s$/, '') + '. Widen risk or tighten the stop.']);
+  const dl = document.createElement('dl'); dl.className = 'grid g2';
+  for (const [k, v] of lines) { const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = k; d.append(b, s); dl.append(d); }
+  out.replaceChildren(dl);
+}
+f.addEventListener('input', compute); f.addEventListener('submit', e => { e.preventDefault(); compute(); });
+show(); compute();

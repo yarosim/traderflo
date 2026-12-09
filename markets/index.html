@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Live markets: charts and screeners | TraderFlo</title>
+<meta name="description" content="Interactive TradingView charts and screeners for US stocks, forex and crypto.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/markets/">
+<meta property="og:title" content="Live markets: charts and screeners | TraderFlo">
+<meta property="og:description" content="Interactive TradingView charts and screeners for US stocks, forex and crypto.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/markets/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../assets/js/core.js"></script>
+<script type="module" src="../assets/js/markets.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/" aria-current="page">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<h1>Markets</h1>
+<p class="lead">Live and delayed market data by TradingView. Quotes from some exchanges are delayed; TradingView labels them. Coverage: US stocks and ETFs, major indices, forex, futures and crypto.</p>
+<form id="chart-form" class="row" role="search"><div class="row"><div><label for="chart-symbol">Symbol (TradingView format, e.g. NASDAQ:AAPL, BITSTAMP:BTCUSD, FX:EURUSD)</label><input id="chart-symbol" name="symbol" autocomplete="off" spellcheck="false"></div><div><label for="chart-go" class="muted">&nbsp;</label><button id="chart-go" class="btn" type="submit">Show chart</button></div></div></form>
+<div id="chart" data-h="h-chart"></div>
+<h2>Screener</h2>
+<div class="row"><div><label for="screener-market">Market</label><select id="screener-market"><option value="america">US stocks</option><option value="crypto">Crypto</option><option value="forex">Forex</option></select></div></div>
+<div id="screener" data-h="h-screener"></div>
+</div></main>
+<footer class="site"><div class="wrap">
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="../risk/">Risk disclosure</a> · <a href="../pricing/">Pricing</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+</body>
+</html>

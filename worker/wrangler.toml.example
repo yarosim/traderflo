@@ -1,0 +1,27 @@
+# Copy to wrangler.toml for local use. Secrets are NEVER put here; use `wrangler secret put`.
+name = "traderflo-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+SUPABASE_URL = "https://jalyoqhfvjgkdpplxfbn.supabase.co"
+SUPABASE_ANON_KEY = "<publishable key, public>"
+SITE_URL = "https://yarosim.github.io/traderflo/"
+ALLOWED_ORIGINS = "https://yarosim.github.io"
+# ALLOW_LIVE = "true"   # only after Simon approves live prices
+
+# Secrets: STRIPE_API_KEY (test key first), STRIPE_WEBHOOK_SECRET, BILLING_RPC_SECRET
+# Price IDs (set as vars or secrets): PRICE_PRO_MONTHLY, PRICE_PRO_YEARLY, PRICE_ELITE_MONTHLY, PRICE_ELITE_YEARLY
+
+[[unsafe.bindings]]
+name = "RL_BACKTEST"
+type = "ratelimit"
+namespace_id = "2101"
+simple = { limit = 20, period = 60 }
+
+[[unsafe.bindings]]
+name = "RL_BILLING"
+type = "ratelimit"
+namespace_id = "2102"
+simple = { limit = 10, period = 60 }
