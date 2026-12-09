@@ -5,6 +5,7 @@ function show() {
   document.querySelectorAll('[data-for]').forEach(n => n.classList.toggle('hidden', !n.dataset.for.split(' ').includes(m)));
 }
 mk.addEventListener('change', () => { show(); compute(); });
+const down = (x, dp = 0) => Math.floor(x * 10 ** dp + 1e-9) / 10 ** dp; // tolerate float noise like 0.19999999
 const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : NaN; };
 function compute() {
   const m = mk.value, bal = num('#c-balance'), riskPct = num('#c-risk'), entry = num('#c-entry'), stop = num('#c-stop'), target = num('#c-target');
@@ -16,19 +17,19 @@ function compute() {
   let size, unit, value, riskPerUnit;
   if (m === 'stock' || m === 'crypto') {
     riskPerUnit = dist; size = riskAmt / riskPerUnit;
-    if (m === 'stock') size = Math.floor(size);
-    else { const dp = Math.max(0, Math.min(8, parseInt($('#c-decimals').value || '4', 10))); size = Math.floor(size * 10 ** dp) / 10 ** dp; }
+    if (m === 'stock') size = down(size);
+    else { const dp = Math.max(0, Math.min(8, parseInt($('#c-decimals').value || '4', 10))); size = down(size, dp); }
     unit = m === 'stock' ? 'shares' : 'coins'; value = size * entry;
   } else if (m === 'forex') {
     const pip = num('#c-pip') || 0.0001, lot = num('#c-lot') || 100000, conv = num('#c-conv') || 1;
-    const pips = dist / pip, pipValueLot = pip * lot * conv;
-    riskPerUnit = pips * pipValueLot; size = Math.floor(riskAmt / riskPerUnit * 100) / 100; unit = 'lots';
+    const pips = Math.round(dist / pip * 1e6) / 1e6, pipValueLot = pip * lot * conv;
+    riskPerUnit = pips * pipValueLot; size = down(riskAmt / riskPerUnit, 2); unit = 'lots';
     value = size * lot * entry * conv;
     lines.push(['Stop distance', fmt(pips, 1) + ' pips'], ['Pip value per lot', fmt(pipValueLot) + ' (account currency)']);
   } else {
     const pv = num('#c-pointvalue');
     if (!(pv > 0)) { out.textContent = 'Enter the contract point value (for example 50 for ES).'; return; }
-    riskPerUnit = dist * pv; size = Math.floor(riskAmt / riskPerUnit); unit = 'contracts'; value = size * entry * pv;
+    riskPerUnit = dist * pv; size = down(riskAmt / riskPerUnit); unit = 'contracts'; value = size * entry * pv;
   }
   const actualRisk = size * riskPerUnit;
   lines.unshift(['Direction', side === 'long' ? 'Long (stop below entry)' : 'Short (stop above entry)'], ['Max risk', fmt(riskAmt) + ' (' + fmt(riskPct) + '% of balance)'], ['Position size', fmt(size, m === 'crypto' ? 4 : m === 'forex' ? 2 : 0) + ' ' + unit], ['Actual risk at stop', fmt(actualRisk)], ['Position value', fmt(value)]);
