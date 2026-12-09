@@ -39,7 +39,7 @@ function compute() {
   }
   const lev = num('#c-leverage'); if (lev > 0) lines.push(['Margin needed at ' + fmt(lev, 0) + 'x', fmt(value / lev)]);
   if (size <= 0) lines.push(['Note', 'Your risk budget is smaller than one ' + unit.replace(/s$/, '') + '. Widen risk or tighten the stop.']);
-  const dl = document.createElement('dl'); dl.className = 'grid g2';
+  const dl = document.createElement('div'); dl.className = 'grid g2';
   for (const [k, v] of lines) { const d = document.createElement('div'); d.className = 'stat'; const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.textContent = k; d.append(b, s); dl.append(d); }
   out.replaceChildren(dl);
 }

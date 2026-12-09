@@ -1,0 +1,23 @@
+# GitHub Pages serves the gh-pages branch. After a change lands on main (via PR + required checks),
+# fast-forward gh-pages to the same commit. No force-push.
+name: publish-pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Fast-forward gh-pages to main
+        run: git push origin HEAD:refs/heads/gh-pages

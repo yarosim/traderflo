@@ -67,7 +67,7 @@ def page(path, title, desc, body, script=None, h1=None):
     with open(out, "w") as f:
         f.write(doc)
 
-TIERS_TABLE = """<div class="table-wrap"><table>
+TIERS_TABLE = """<div class="table-wrap" tabindex="0" role="region" aria-label="Plan comparison"><table>
 <caption class="muted">What each plan includes. Limits are enforced on our servers.</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th><th scope="col">Elite</th></tr></thead>
 <tbody>
@@ -111,7 +111,8 @@ page("markets/", "Live markets: charts and screeners | TraderFlo", "Interactive 
 <div id="chart" data-h="h-chart"></div>
 <h2>Screener</h2>
 <div class="row"><div><label for="screener-market">Market</label><select id="screener-market"><option value="america">US stocks</option><option value="crypto">Crypto</option><option value="forex">Forex</option></select></div></div>
-<div id="screener" data-h="h-screener"></div>""", "markets.js")
+<div id="screener" data-h="h-screener"></div>
+<p class="muted">Screener columns and any "technical rating" shown inside the widget are TradingView's own data summaries, not TraderFlo recommendations.</p>""", "markets.js")
 
 page("watchlist/", "Watchlist with live quotes | TraderFlo", "Save the symbols you follow and see live quotes. Free plan: 10 symbols.",
  """<h1>Watchlist</h1>
@@ -186,7 +187,7 @@ page("journal/", "Trade journal with P&L stats | TraderFlo", "Log trades, track 
 <div id="j-adv-out" aria-live="polite"></div>
 <h2>Trades</h2>
 <p><button id="j-export" class="btn small secondary" type="button">Export CSV</button> <label for="j-import" class="btn small secondary">Import CSV</label><input id="j-import" type="file" accept=".csv,text/csv" class="sr-only"></p>
-<div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Symbol</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Qty</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">P&amp;L</th><th scope="col">R</th><th scope="col">Actions</th></tr></thead><tbody id="j-rows"></tbody></table></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Your trades"><table><thead><tr><th scope="col">Date</th><th scope="col">Symbol</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Qty</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">P&amp;L</th><th scope="col">R</th><th scope="col">Actions</th></tr></thead><tbody id="j-rows"></tbody></table></div>
 </div>""", "journal.js")
 
 page("backtest/", "Strategy backtester | TraderFlo", "Backtest SMA, EMA, RSI and breakout rules on your own CSV price data. No look-ahead, fees included. Hypothetical results only.",

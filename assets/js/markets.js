@@ -9,7 +9,7 @@ form.addEventListener('submit', e => { e.preventDefault(); const s = input.value
 const scr = $('#screener-market');
 function screener() {
   const m = scr.value;
-  if (m === 'crypto') tvWidget($('#screener'), 'crypto-mkt-screener', { defaultColumn: 'overview', screener_type: 'crypto_mkt', displayCurrency: 'USD' }, 'Crypto market screener from TradingView');
-  else tvWidget($('#screener'), 'screener', { defaultColumn: 'overview', defaultScreen: m === 'forex' ? 'general' : 'most_capitalized', market: m, showToolbar: true }, 'Market screener from TradingView');
+  if (m === 'crypto') tvWidget($('#screener'), 'crypto-mkt-screener', { defaultColumn: 'performance', screener_type: 'crypto_mkt', displayCurrency: 'USD' }, 'Crypto market screener from TradingView');
+  else tvWidget($('#screener'), 'screener', { defaultColumn: 'performance', defaultScreen: m === 'forex' ? 'general' : 'most_capitalized', market: m, showToolbar: true }, 'Market screener from TradingView');
 }
 scr.addEventListener('change', screener); screener();

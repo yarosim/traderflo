@@ -60,7 +60,7 @@ function render(r) {
   const out = $('#bt-out');
   if (r.sweep) {
     out.replaceChildren(el('p', { class: 'warn' }, 'Tested ' + r.tested + ' of ' + r.combos + ' combinations. The best past combination is often curve-fit and may not repeat. Check it on data it was not tuned on.'),
-      el('div', { class: 'table-wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Parameters', 'Return %', 'Max drawdown %', 'Trades', 'Win rate %', 'Profit factor'].map(h => el('th', { scope: 'col' }, h)))),
+      el('div', { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': 'Results table' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Parameters', 'Return %', 'Max drawdown %', 'Trades', 'Win rate %', 'Profit factor'].map(h => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, ...r.results.map(x => el('tr', {}, el('td', {}, Object.entries(x.params).map(([k, v]) => k + '=' + v).join(', ')), el('td', {}, fmt(x.total_return_pct)), el('td', {}, fmt(x.max_drawdown_pct)), el('td', {}, x.trades), el('td', {}, fmt(x.win_rate_pct, 1)), el('td', {}, fmt(x.profit_factor))))))));
     return;
   }
@@ -73,7 +73,7 @@ function render(r) {
     el('h3', {}, 'Equity curve'), el('p', { class: 'muted' }, 'Blue: strategy. Yellow: buy and hold. Starting value = 0%.'),
     el('div', { class: 'card chart' }, svgChart([{ pts: r.equity }, { pts: bh }], 'Equity curve of the strategy compared with buy and hold')),
     el('h3', {}, 'Trades'), el('button', { class: 'btn small secondary', type: 'button', onclick: () => downloadText('traderflo-backtest-trades.csv', toCSV(r.trade_list.map(t => ({ ...t, entry_time: new Date(t.entry_time).toISOString(), exit_time: new Date(t.exit_time).toISOString() })), ['entry_time', 'entry_price', 'exit_time', 'exit_price', 'return_pct', 'open'])) }, 'Download trades CSV'),
-    el('div', { class: 'table-wrap' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Entry', 'Entry price', 'Exit', 'Exit price', 'Return %'].map(h => el('th', { scope: 'col' }, h)))),
+    el('div', { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': 'Results table' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Entry', 'Entry price', 'Exit', 'Exit price', 'Return %'].map(h => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, ...r.trade_list.slice(-100).reverse().map(t => el('tr', {}, el('td', {}, new Date(t.entry_time).toISOString().slice(0, 10)), el('td', {}, fmt(t.entry_price, 4)), el('td', {}, (t.open ? 'open · ' : '') + new Date(t.exit_time).toISOString().slice(0, 10)), el('td', {}, fmt(t.exit_price, 4)), el('td', { class: t.return_pct > 0 ? 'ok' : 'bad' }, fmt(t.return_pct))))))));
 }
 $('#bt-form').addEventListener('submit', async e => {

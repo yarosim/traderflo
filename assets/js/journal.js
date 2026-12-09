@@ -72,7 +72,7 @@ $('#j-adv').addEventListener('click', async () => {
   const { data, error } = await sb.rpc('journal_advanced_stats');
   if (error) { box.replaceChildren(el('p', { class: 'warn' }, friendly(error) + ' '), el('a', { href: '../pricing/' }, 'See plans')); return; }
   const cards = [['Expectancy per trade', fmt(data.expectancy)], ['Profit factor', fmt(data.profit_factor)], ['Average R', data.avg_r === null ? '–' : fmt(data.avg_r) + 'R'], ['Max drawdown', fmt(data.max_drawdown)]];
-  const tbl = (title, list, keyName) => el('div', {}, el('h3', {}, title), el('div', { class: 'table-wrap' }, el('table', {},
+  const tbl = (title, list, keyName) => el('div', {}, el('h3', {}, title), el('div', { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': 'Results table' }, el('table', {},
     el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, keyName), el('th', { scope: 'col' }, 'Trades'), el('th', { scope: 'col' }, 'Win rate'), el('th', { scope: 'col' }, 'P&L'))),
     el('tbody', {}, ...list.map(x => el('tr', {}, el('td', {}, keyName === 'Weekday' ? ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][x.key] : String(x.key)), el('td', {}, x.trades), el('td', {}, fmt(x.win_rate, 1) + '%'), el('td', {}, fmt(x.pnl))))))));
   box.replaceChildren(el('div', { class: 'grid g4' }, ...cards.map(([k, v]) => el('div', { class: 'stat' }, el('b', {}, v), el('span', {}, k)))),
