@@ -8,7 +8,7 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' 
        "connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; "
        "frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests")
 NAV = [("", "Home"), ("markets/", "Markets"), ("watchlist/", "Watchlist"), ("calculator/", "Risk calculator"),
-       ("journal/", "Journal"), ("backtest/", "Backtester"), ("pricing/", "Pricing")]
+       ("journal/", "Journal"), ("backtest/", "Backtester"), ("desk/", "Strategy Desk"), ("pricing/", "Pricing")]
 RISK = ("<strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. "
         "Past or hypothetical results do not guarantee future results.")
 
@@ -81,6 +81,10 @@ TIERS_TABLE = """<div class="table-wrap" tabindex="0" role="region" aria-label="
 <tr><th scope="row">Bars per backtest</th><td>1,000</td><td>5,000</td><td>20,000</td></tr>
 <tr><th scope="row">Backtest strategies</th><td>SMA crossover</td><td>SMA, EMA, RSI mean reversion, Donchian breakout</td><td>All four</td></tr>
 <tr><th scope="row">Parameter sweep (optimisation grid)</th><td>–</td><td>–</td><td>Up to 100 combinations</td></tr>
+<tr><th scope="row">Strategy Desk: saved rule sets</th><td>1</td><td>10</td><td>Unlimited</td></tr>
+<tr><th scope="row">Strategy Desk: rule types</th><td>Copy trigger, floor, sizing, stop, take profit, time limit</td><td>All 8, adds trailing stop and headline filter</td><td>All 8</td></tr>
+<tr><th scope="row">Strategy Desk: paper replay data</th><td>Synthetic DEMO session, 20 replays / day</td><td>DEMO or your CSV, 10,000 bars, 100 replays / day</td><td>DEMO or your CSV, 25,000 bars, 500 replays / day</td></tr>
+<tr><th scope="row">Strategy Desk: sweeps and comparisons</th><td>–</td><td>–</td><td>Sweep up to 100 combinations; compare up to 5 rule sets</td></tr>
 </tbody></table></div>"""
 
 page("", "TraderFlo: risk calculator, trade journal and backtester for retail traders",
@@ -94,6 +98,7 @@ page("", "TraderFlo: risk calculator, trade journal and backtester for retail tr
 <div class="card"><h3>Position-size calculator</h3><p>Shares, coins, forex lots or futures contracts from your account size, risk % and stop distance, with reward-to-risk and margin.</p><a href="calculator/">Open the calculator</a></div>
 <div class="card"><h3>Trade journal</h3><p>Log entries, stops, exits and fees. TraderFlo works out P&amp;L, R-multiples, win rate and averages. Import or export CSV any time.</p><a href="journal/">Open the journal</a></div>
 <div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with fees.</p><a href="backtest/">Open the backtester</a></div>
+<div class="card"><h3>Strategy Desk (paper only)</h3><p>Write entry and exit rules as cards, then replay them minute by minute on a labelled DEMO session or your own CSV. See every paper order, every skipped entry and why.</p><a href="desk/">Open the Strategy Desk</a></div>
 <div class="card"><h3>Live markets</h3><p>Interactive charts and screeners for US stocks, ETFs, forex and crypto, from TradingView's free widgets.</p><a href="markets/">Open markets</a></div>
 <div class="card"><h3>Watchlist</h3><p>Save the symbols you follow and see live quotes in one place.</p><a href="watchlist/">Open the watchlist</a></div>
 <div class="card"><h3>Your data stays yours</h3><p>Each account only ever sees its own rows. Export everything as CSV, or delete your account and data in one click.</p><a href="privacy/">Privacy</a></div>
@@ -216,15 +221,78 @@ page("backtest/", "Strategy backtester | TraderFlo", "Backtest SMA, EMA, RSI and
 <div id="bt-out" aria-live="polite"></div>
 <div class="notice"><p><strong>Hypothetical results.</strong> Backtests ignore slippage, spreads beyond your fee, taxes, borrowing costs and liquidity, and assume fills at the open. A rule that worked on past data may not work in the future. This is not a recommendation to trade.</p></div>""", "backtest.js")
 
+page("desk/", "Strategy Desk: rule builder and paper replay | TraderFlo", "Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only.",
+ """<h1>Strategy Desk</h1>
+<div class="desk-warn" role="note"><p><strong>SIMULATED AND EDUCATIONAL ONLY.</strong> Every number on this desk comes from a paper replay of a labelled DEMO session or a CSV you supply. Nothing is sent to a broker, exchange or wallet, and no real order is ever placed. Past or simulated results do not predict future results. Copy-trading, new tokens and leveraged instruments are high-risk and can lose all of your money quickly. This is not a signal or advice.</p></div>
+<p class="lead">Write your entry and exit rules as cards, replay them minute by minute, and see every paper order and every skipped entry with the reason it was skipped.</p>
+<p id="d-plan" class="muted" aria-live="polite"></p>
+<div class="ticker" aria-hidden="true"><div class="ticker-move"><span id="d-ticker-text">SIMULATED REPLAY • waiting for data • not a signal • not advice</span></div></div>
+<form id="d-form" class="card desk-bar" aria-label="Replay settings">
+<div class="row">
+<div><label for="d-source">Data</label><select id="d-source"><option value="demo">DEMO session (synthetic)</option><option value="csv">My CSV (Pro, Elite)</option></select></div>
+<div><label for="d-seed">DEMO session number</label><input id="d-seed" type="number" min="1" max="99999" step="1" value="1"></div>
+<div><label for="d-equity">Paper starting equity ($)</label><input id="d-equity" type="number" min="10" step="any" value="1000"></div>
+<div><label for="d-fee">Fee per side (bps)</label><input id="d-fee" type="number" min="0" max="500" step="any" value="30"></div>
+<div><label for="d-slip">Slippage (bps)</label><input id="d-slip" type="number" min="0" max="500" step="any" value="20"></div>
+</div>
+<div id="d-csv-row" class="row csv-row"><div><label for="d-file">CSV file: time, open, high, low, close, optional volume, market_cap, copy_buy_usd, headline (+1 / -1)</label><input id="d-file" type="file" accept=".csv,text/csv"></div><div><label for="d-sample" class="muted">Format</label><button id="d-sample" class="btn small secondary" type="button">Download sample CSV</button></div></div>
+<p id="d-data-info" class="muted">Only use data you have the right to use.</p>
+<p><button class="btn d-run" type="submit">Run paper replay</button> <button id="d-skip" class="btn secondary" type="button">Skip to end</button> <input id="d-instant" type="checkbox"> <label for="d-instant" class="inline">No animation</label></p>
+</form>
+<p id="d-msg" class="msg" role="status" aria-live="polite"></p>
+<p class="src"><span class="badge">Source</span> <span id="d-src-label">DEMO data (synthetic, invented token)</span> <span class="badge sim">SIMULATED</span></p>
+<div class="desk">
+<section class="panel p-agents" aria-labelledby="h-agents"><h2 id="h-agents">Rule agents</h2><ul id="d-agents" class="agents"></ul></section>
+<section class="panel p-acct" aria-labelledby="h-acct"><h2 id="h-acct">Paper account</h2>
+<div class="kpis"><div><span>Equity</span><b id="k-equity" class="odo">–</b></div><div><span>Return</span><b id="k-ret" class="odo">–</b></div><div><span>Realized P&amp;L</span><b id="k-realized" class="odo">–</b></div><div><span>Max drawdown</span><b id="k-dd">–</b></div><div><span>Closed trades</span><b id="k-trades" class="odo">–</b></div><div><span>Skipped</span><b id="k-skipped" class="odo">–</b></div></div>
+<p class="muted small">Position: <span id="k-pos">Flat</span> · <span id="k-clock">–</span></p>
+<canvas id="c-equity" class="cv-sm" role="img" aria-label="Paper equity curve"></canvas></section>
+<section class="panel p-chart" aria-labelledby="h-chart"><h2 id="h-chart">Chart</h2>
+<div role="tablist" aria-label="Chart view" class="tabs"><button type="button" role="tab" aria-selected="true" aria-controls="c-main-wrap" data-chart="price" id="tab-price">Price and volume</button><button type="button" role="tab" aria-selected="false" aria-controls="c-main-wrap" data-chart="equity" tabindex="-1" id="tab-equity">Equity</button><button type="button" role="tab" aria-selected="false" aria-controls="c-main-wrap" data-chart="drawdown" tabindex="-1" id="tab-dd">Drawdown</button></div>
+<div id="c-main-wrap" role="tabpanel" aria-labelledby="tab-price"><canvas id="c-main" class="cv-main" role="img" aria-label="Replay chart: candles, volume, paper order markers and a volume-at-price heat band computed from the bars shown"></canvas></div>
+<p class="muted small">Blue arrows are paper buys, yellow arrows paper sells. The shaded band is volume at each price level, computed from these bars (not an order book).</p></section>
+<section class="panel p-ctx" aria-labelledby="h-ctx"><h2 id="h-ctx">Context</h2><p><span id="d-match" class="match idle">WAITING</span></p><p id="d-context" aria-live="off">No trigger yet.</p>
+<h3>Realized P&amp;L per paper trade</h3><canvas id="c-pnl" class="cv-sm" role="img" aria-label="Realized profit or loss of each closed paper trade"></canvas></section>
+<section class="panel p-tables" aria-labelledby="h-tables"><h2 id="h-tables">Scanner</h2>
+<div role="tablist" aria-label="Scanner tables" class="tabs"><button type="button" role="tab" aria-selected="true" aria-controls="tp-scan" id="t-scan">All triggers</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-blocked" tabindex="-1" id="t-blocked">Blocked</button><button type="button" role="tab" aria-selected="false" aria-controls="tp-trades" tabindex="-1" id="t-trades">Paper trades</button></div>
+<div id="tp-scan" role="tabpanel" aria-labelledby="t-scan"><div class="table-wrap tall" tabindex="0" role="region" aria-label="Trigger events"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Trigger</th><th scope="col">Market cap</th><th scope="col">5m %</th><th scope="col">1h %</th><th scope="col">Status</th></tr></thead><tbody id="d-scan"></tbody></table></div></div>
+<div id="tp-blocked" role="tabpanel" aria-labelledby="t-blocked" hidden><div class="table-wrap tall" tabindex="0" role="region" aria-label="Skipped entries"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Trigger</th><th scope="col">Why skipped</th><th scope="col">Detail</th></tr></thead><tbody id="d-blocked"></tbody></table></div><h3>Skip reasons</h3><ul id="d-skipcounts"></ul></div>
+<div id="tp-trades" role="tabpanel" aria-labelledby="t-trades" hidden><div class="table-wrap tall" tabindex="0" role="region" aria-label="Paper trades"><table><thead><tr><th scope="col">Entry (UTC)</th><th scope="col">Type</th><th scope="col">Side</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">P&amp;L</th><th scope="col">Return</th><th scope="col">Exit reason</th></tr></thead><tbody id="d-trades"></tbody></table></div><p><button id="d-export" class="btn small secondary" type="button" disabled>Export paper trades CSV</button></p></div>
+</section>
+<section class="panel p-log" aria-labelledby="h-log"><h2 id="h-log">Paper order log</h2><div class="table-wrap tall" tabindex="0" role="region" aria-label="Paper orders"><table><thead><tr><th scope="col">Time (UTC)</th><th scope="col">Side</th><th scope="col">Type</th><th scope="col">Price</th><th scope="col">Notional</th><th scope="col">Fee</th><th scope="col">Note</th></tr></thead><tbody id="d-orders"></tbody></table></div></section>
+</div>
+<h2>Summary</h2>
+<div id="d-summary" class="grid g4"><p class="muted">Run a replay to see the summary.</p></div>
+<h2>Rule builder</h2>
+<p>Entry rules (trigger, floor, sizing, headline) must all pass or the entry is skipped and logged with its reasons. Signals are taken at a bar's close and filled at the next bar's open, with your fee and slippage.</p>
+<div class="card"><h3>Presets</h3>
+<p><button id="d-preset-cons" class="btn small" type="button">Load conservative preset (1% risk)</button></p>
+<div class="aggr"><p><strong class="warn">High-risk example.</strong> The aggressive example sizes 98% of equity per trade, uses a 35% stop and simulated 20x leverage on headlines. In real markets rules like these can lose the whole account in one move, and gaps can skip past stops. It needs Pro or Elite (trailing stop and headline rules).</p>
+<p><input id="d-ack" type="checkbox"> <label for="d-ack" class="inline">I understand this is a simulated illustration of extreme risk, not a strategy to follow, and that memecoins and leverage can lose all of my money.</label></p>
+<p><button id="d-preset-aggr" class="btn small danger" type="button">Load aggressive example</button></p></div>
+<input id="d-preset" type="hidden" value="custom"></div>
+<div id="d-rules" class="grid g3 rules"></div>
+<div class="card"><h3>Save this rule set</h3>
+<div class="row"><div><label for="d-name">Name</label><input id="d-name" maxlength="60"></div><div><label for="d-save" class="muted">&nbsp;</label><button id="d-save" class="btn" type="button">Save rule set</button></div></div>
+<p id="d-saved-usage" class="muted"></p><ul id="d-saved" class="saved"></ul></div>
+<div id="d-elite" class="card"><h3>Compare and sweep (Elite)</h3><p id="d-elite-note" class="muted"></p>
+<div class="grid g2"><div><h4>Compare saved rule sets</h4><div id="d-compare-list"></div><button id="d-run-compare" class="btn small d-run" type="button">Compare on the same data</button></div>
+<div><h4>Sweep rule values</h4>
+<div class="row"><div><label for="sw-param1">Rule value 1</label><select id="sw-param1"><option value="">Choose…</option></select></div><div><label for="sw-from1">From</label><input id="sw-from1" type="number" step="any" value="5"></div><div><label for="sw-to1">To</label><input id="sw-to1" type="number" step="any" value="30"></div><div><label for="sw-step1">Step</label><input id="sw-step1" type="number" step="any" value="5"></div></div>
+<div class="row"><div><label for="sw-param2">Rule value 2 (optional)</label><select id="sw-param2"><option value="">None</option></select></div><div><label for="sw-from2">From</label><input id="sw-from2" type="number" step="any" value="1"></div><div><label for="sw-to2">To</label><input id="sw-to2" type="number" step="any" value="3"></div><div><label for="sw-step2">Step</label><input id="sw-step2" type="number" step="any" value="1"></div></div>
+<button id="d-run-sweep" class="btn small d-run" type="button">Run sweep</button></div></div>
+<div id="d-cmp-out" aria-live="polite"></div></div>
+<div class="notice"><p><strong>How the replay works.</strong> Bars are processed in time order with no look-ahead. Stops are checked before targets inside a bar (the cautious assumption). Headline trades can be long or short with simulated leverage and a margin stop. The DEMO session is generated by our server from a fixed seed: an invented token with invented copy-buy and headline events, so results on it say nothing about any real market. Simulated results leave out real-world liquidity, outages, MEV, partial fills and taxes.</p></div>""", "desk.js")
+
 page("pricing/", "Pricing: Free, Pro and Elite | TraderFlo", "Free plan available now. Pro and Elite add higher limits, more backtest strategies and advanced journal analytics.",
  f"""<h1>Pricing</h1>
 <p class="lead">Start free, no card needed. Paid plans raise limits; they never unlock "signals".</p>
 <p><span class="toggle" role="group" aria-label="Billing period"><button type="button" data-interval="month" aria-pressed="true">Monthly</button><button type="button" data-interval="year" aria-pressed="false">Yearly</button></span></p>
 <p id="billing-note" class="notice" aria-live="polite"></p>
 <div class="grid g3">
-<div class="card plan"><h2>Free</h2><p class="price">$0</p><ul class="check"><li>Risk calculator, unlimited</li><li>Live charts and screeners</li><li>10 watchlist symbols</li><li>Journal: 30 new trades / month, basic stats</li><li>3 backtests / day, SMA crossover, 1,000 bars</li><li>CSV import and export</li></ul><a class="btn" href="../account/#signup">Create free account</a></div>
-<div class="card plan featured"><h2>Pro</h2><p class="price" id="price-pro">Price coming soon</p><ul class="check"><li>Everything in Free</li><li>100 watchlist symbols</li><li>Unlimited journal trades</li><li>Advanced analytics: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</li><li>50 backtests / day, 5,000 bars</li><li>SMA, EMA, RSI and Donchian strategies</li></ul><button id="buy-pro" class="btn" type="button" disabled>Coming soon</button></div>
-<div class="card plan"><h2>Elite</h2><p class="price" id="price-elite">Price coming soon</p><ul class="check"><li>Everything in Pro</li><li>500 watchlist symbols</li><li>300 backtests / day, 20,000 bars</li><li>Parameter sweeps up to 100 combinations</li></ul><button id="buy-elite" class="btn" type="button" disabled>Coming soon</button></div>
+<div class="card plan"><h2>Free</h2><p class="price">$0</p><ul class="check"><li>Risk calculator, unlimited</li><li>Live charts and screeners</li><li>10 watchlist symbols</li><li>Journal: 30 new trades / month, basic stats</li><li>3 backtests / day, SMA crossover, 1,000 bars</li><li>Strategy Desk: 1 saved rule set, 6 rule types, DEMO replay</li><li>CSV import and export</li></ul><a class="btn" href="../account/#signup">Create free account</a></div>
+<div class="card plan featured"><h2>Pro</h2><p class="price" id="price-pro">Price coming soon</p><ul class="check"><li>Everything in Free</li><li>100 watchlist symbols</li><li>Unlimited journal trades</li><li>Advanced analytics: expectancy, profit factor, R, drawdown, by setup / symbol / weekday</li><li>50 backtests / day, 5,000 bars</li><li>SMA, EMA, RSI and Donchian strategies</li><li>Strategy Desk: 10 rule sets, all 8 rule types, replay your own CSV</li></ul><button id="buy-pro" class="btn" type="button" disabled>Coming soon</button></div>
+<div class="card plan"><h2>Elite</h2><p class="price" id="price-elite">Price coming soon</p><ul class="check"><li>Everything in Pro</li><li>500 watchlist symbols</li><li>300 backtests / day, 20,000 bars</li><li>Parameter sweeps up to 100 combinations</li><li>Strategy Desk: unlimited rule sets, rule-value sweeps, compare up to 5 rule sets</li></ul><button id="buy-elite" class="btn" type="button" disabled>Coming soon</button></div>
 </div>
 <p id="p-msg" class="msg" role="status" aria-live="polite"></p>
 <h2>Compare plans</h2>
@@ -256,7 +324,7 @@ page("account/", "Account | TraderFlo", "Sign up, sign in and manage your Trader
 <p><a class="btn" href="../pricing/">See plans</a> <button id="a-manage" class="btn secondary hidden" type="button">Manage billing</button> <button id="signout" class="btn secondary" type="button">Sign out</button></p>
 </div>
 <div class="card"><h2>Your data</h2>
-<p>Export your journal as CSV from the <a href="../journal/">Journal</a> page. Deleting your account permanently removes your profile, watchlist, journal and backtest history.</p>
+<p>Export your journal as CSV from the <a href="../journal/">Journal</a> page. Deleting your account permanently removes your profile, watchlist, journal, saved rule sets and backtest and replay history.</p>
 <button id="delete" class="btn danger" type="button">Delete my account and data</button>
 </div>
 </div>""", "account.js")
@@ -269,6 +337,8 @@ page("risk/", "Risk disclosure | TraderFlo", "Trading involves substantial risk 
 <p>TraderFlo provides calculators, a journal, a backtester and third-party market widgets for education and record-keeping. Nothing on TraderFlo is investment, financial, legal or tax advice, a recommendation, or an offer or solicitation to buy or sell any instrument. TraderFlo does not provide buy or sell signals and does not know your financial situation, objectives or risk tolerance. Consider speaking with a licensed professional before you trade.</p>
 <h2>Hypothetical and past results</h2>
 <p>Backtest results are hypothetical. They are produced with the benefit of hindsight, on data you supply, and do not account for slippage, spreads, market impact, liquidity, taxes, borrowing costs, outages or the emotional pressure of real trading. Past performance, whether actual or hypothetical, does not guarantee future results. Parameter sweeps in particular can find settings that fit past noise and fail on new data.</p>
+<h2>Strategy Desk and high-risk instruments</h2>
+<p>The Strategy Desk is a paper simulator. It never connects to a broker, exchange or wallet and never places orders. Its DEMO session is invented data. Copy-trading, newly launched tokens ("memecoins") and leveraged products are extremely high risk: prices can gap through stops, liquidity can disappear, and leverage can wipe out your whole margin in minutes. The "aggressive example" preset exists to show how quickly such rules can lose money; it is not a recommendation.</p>
 <h2>Market data</h2>
 <p>Charts, quotes and screeners are provided by TradingView through its free widgets. Some quotes are delayed, and data can be inaccurate or interrupted. Always confirm prices with your broker before acting.</p>
 <h2>No guarantee</h2>
@@ -279,7 +349,7 @@ page("terms/", "Terms of use | TraderFlo", "Terms for using TraderFlo's free and
 <p><strong>Last updated: December 9, 2026.</strong></p>
 <p>These terms govern your use of TraderFlo (the "Service"), available at yarosim.github.io/traderflo. By creating an account or using the Service you agree to them. If you do not agree, do not use the Service.</p>
 <h2>1. What the Service is</h2>
-<p>TraderFlo is software for education and record-keeping: a position-size calculator, a trade journal, a backtester and embedded third-party market widgets. TraderFlo is not a broker-dealer, investment adviser, commodity trading adviser, exchange or money transmitter. It does not hold funds, place orders or give personalised advice. See the <a href="../risk/">Risk Disclosure</a>, which forms part of these terms.</p>
+<p>TraderFlo is software for education and record-keeping: a position-size calculator, a trade journal, a backtester, a paper-only Strategy Desk simulator and embedded third-party market widgets. TraderFlo is not a broker-dealer, investment adviser, commodity trading adviser, exchange or money transmitter. It does not hold funds, place orders or give personalised advice. See the <a href="../risk/">Risk Disclosure</a>, which forms part of these terms.</p>
 <h2>2. Not advice; no guarantee</h2>
 <p>All content, calculations and results are general information. You are solely responsible for your trading decisions and their outcomes. The Service is provided "as is" and "as available", without warranties of any kind, express or implied, including accuracy, fitness for a particular purpose and non-infringement. We do not guarantee any profit, performance or result, or that the Service will be uninterrupted or error-free.</p>
 <h2>3. Accounts</h2>
@@ -304,7 +374,7 @@ page("privacy/", "Privacy policy | TraderFlo", "What TraderFlo collects, why, an
 <p><strong>Last updated: December 9, 2026.</strong></p>
 <h2>What we collect</h2>
 <ul><li><strong>Account:</strong> your email address and a hashed password (handled by Supabase Auth).</li>
-<li><strong>Your content:</strong> watchlist symbols, journal trades and notes, and a log of backtest runs (strategy, number of bars, time) used to enforce plan limits. Price data you upload for a backtest is processed in memory and is not stored.</li>
+<li><strong>Your content:</strong> watchlist symbols, journal trades and notes, and a log of backtest and Strategy Desk replay runs (strategy or rule types, number of bars, time) used to enforce plan limits, and the Strategy Desk rule sets you save. Price data you upload for a backtest or replay is processed in memory and is not stored.</li>
 <li><strong>Billing (paid plans only):</strong> Stripe customer and subscription IDs and status. Card details go directly to Stripe; we never see them.</li>
 <li><strong>Local calculations:</strong> the risk calculator runs entirely in your browser and sends nothing.</li></ul>
 <p>We do not use advertising trackers or analytics cookies, and we do not sell or share your personal data. Supabase stores your sign-in session in your browser's local storage.</p>
