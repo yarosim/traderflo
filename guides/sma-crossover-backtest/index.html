@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SMA crossover backtest with fees, no look-ahead | TraderFlo</title>
+<meta name="description" content="How the TraderFlo SMA crossover backtest reads a signal at the close and fills at the next open, with a fee per side. Hypothetical only. Not financial advice.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/guides/sma-crossover-backtest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="SMA crossover backtest with fees, no look-ahead | TraderFlo">
+<meta property="og:description" content="How the TraderFlo SMA crossover backtest reads a signal at the close and fills at the next open, with a fee per side. Hypothetical only. Not financial advice.">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/guides/sma-crossover-backtest/">
+<meta property="og:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SMA crossover backtest with fees, no look-ahead | TraderFlo">
+<meta name="twitter:description" content="How the TraderFlo SMA crossover backtest reads a signal at the close and fills at the next open, with a fee per side. Hypothetical only. Not financial advice.">
+<meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"SMA backtest"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this SMA test use future bars to decide the signal?","acceptedAnswer":{"@type":"Answer","text":"No. The averages at a bar use that bar's close and older closes only. The order is filled at the next bar's open."}},{"@type":"Question","name":"Can the free backtest sell short?","acceptedAnswer":{"@type":"Answer","text":"No. The position is either long or flat. When the fast average is not above the slow average, the test is flat."}},{"@type":"Question","name":"What fee should I type?","acceptedAnswer":{"@type":"Answer","text":"The form asks for basis points per side. 10 means 0.10 percent, and 10 is the number already in the form. Use a number that matches your own costs. The test will not look up your broker's fee."}},{"@type":"Question","name":"Will a good backtest tell me the rule will keep working?","acceptedAnswer":{"@type":"Answer","text":"No. The output is hypothetical. It leaves out slippage, taxes, and liquidity. A setting that fit old bars can fail on new ones. TraderFlo does not publish a sample profit for this rule."}}]}]}</script>
+<script src="../../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../../assets/js/core.js"></script>
+<script src="../../assets/js/utm.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../markets/">Markets</a><a href="../../watchlist/">Watchlist</a><a href="../../calculator/">Risk calculator</a><a href="../../journal/">Journal</a><a href="../../backtest/">Backtester</a><a href="../../desk/">Strategy Desk</a><a href="../../guides/" aria-current="page">Guides</a><a href="../../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span aria-hidden="true">/</span> <a href="../../guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">SMA backtest</span></nav>
+<h1>SMA crossover backtest with fees and no look-ahead</h1>
+<p class="lead">A simple moving average (SMA) is the average of the last N closing prices. A crossover test is long when a faster average is above a slower one. TraderFlo's <a href="../../backtest/">backtester</a> runs that rule on a CSV you supply. It does not download price history for you.</p>
+<p class="cta-row"><a class="btn" href="../../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
+<p class="muted">Educational tools, not financial advice. Backtest output is hypothetical.</p>
+<h2>The rule, as this site runs it</h2>
+<p>The fast length has to be shorter than the slow length. The form starts at 20 and 50. Those are starting values for the inputs, not a claim that 20 and 50 is a good system. The fast average is above the slow average, or it is not. While it is above, the target position is long. Otherwise the target position is flat. This test does not go short.</p>
+<p>An SMA needs N closes before it exists. Earlier bars have no signal from that average.</p>
+<h2>No look-ahead</h2>
+<p>The signal uses the close of a bar. The fill is the open of the next bar. The test never buys at the close that generated the signal, and it never uses a later bar to decide an earlier one. Inside the engine, the position wanted at the end of bar i is traded at the open of bar i+1.</p>
+<p>That still is not a live fill. A real open can gap, and a marketable order can pay the spread. The test assumes the open print.</p>
+<aside class="card cta-mid"><h2>Position-size calculator</h2><p>Size every position from your stop, in your browser, before you risk money.</p><p><a class="btn" href="../../calculator/">Position-size calculator</a></p><p class="muted">Educational tools, not financial advice.</p></aside>
+<h2>Fees</h2>
+<p>You set a fee per side in basis points. One basis point is 0.01 percent, so 10 basis points is 0.10 percent. The form starts at 10. When the position changes, equity is multiplied by (1 minus that fee). Entering and later exiting is two fees. The fee is capped at 500 basis points in the form so a typo cannot wipe the series by accident. The fee is not your broker's schedule unless you typed it that way.</p>
+<h2>Your data</h2>
+<p>The CSV columns are date, open, high, low, and close. You can upload a file under 3 MB or paste the text. The server asks for at least 30 bars. On the free plan the cap is 1,000 bars and 3 backtests per 24 hours, and the only strategy is this SMA crossover. EMA, RSI, and Donchian tests are listed for Pro and Elite, which are not open yet. Use only data you have the right to use. The labelled synthetic demo is invented prices, so a result on it says nothing about a market.</p>
+<h2>What the test leaves out</h2>
+<ul>
+<li>Slippage and any spread beyond the fee you typed.</li>
+<li>Taxes, borrowing costs, and dividends.</li>
+<li>Liquidity. A size that is huge relative to the bar is still filled at the open in this test.</li>
+<li>Short sales, and any rule that is not a close-to-close moving-average comparison.</li>
+</ul>
+<p>Parameter sweeps, which try many lengths and sort them, are an Elite feature and are not open. Sorting past settings by what already happened is a way to fool yourself. Even a single run can do that. Read the result as a description of those bars, then read the <a href="../risk-per-trade/">risk-per-trade guide</a> before you think about size. The <a href="../../backtest/">backtester</a> requires a free account so the daily limit can be enforced. The calculator does not.</p>
+
+<h2>Questions</h2>
+<h3>Does this SMA test use future bars to decide the signal?</h3><p>No. The averages at a bar use that bar&#x27;s close and older closes only. The order is filled at the next bar&#x27;s open.</p>
+<h3>Can the free backtest sell short?</h3><p>No. The position is either long or flat. When the fast average is not above the slow average, the test is flat.</p>
+<h3>What fee should I type?</h3><p>The form asks for basis points per side. 10 means 0.10 percent, and 10 is the number already in the form. Use a number that matches your own costs. The test will not look up your broker&#x27;s fee.</p>
+<h3>Will a good backtest tell me the rule will keep working?</h3><p>No. The output is hypothetical. It leaves out slippage, taxes, and liquidity. A setting that fit old bars can fail on new ones. TraderFlo does not publish a sample profit for this rule.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<h2>Related free tools</h2>
+<ul>
+<li><a href="https://yarosim.github.io/moneywisemastery/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=moneywisemastery">Money Moves Workbook</a> — a car true-cost calculator and budget worksheet. Educational, not financial advice.</li>
+<li><a href="https://yarosim.github.io/yarosecurity/tradebpt/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=tradebpt">Yaro Security paper desk</a> — a separate on-device paper desk and calculators. Not this site's plans.</li>
+</ul>
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../../terms/">Terms</a> · <a href="../../privacy/">Privacy</a> · <a href="../../risk/">Risk disclosure</a> · <a href="../../pricing/">Pricing</a> · <a href="../../guides/">Guides</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+<div id="cta-bar" class="cta-bar" hidden>
+<div class="wrap"><a class="btn" href="../../calculator/#calc">Position-size calculator</a> <span class="cta-note">Educational tools, not financial advice.</span></div>
+</div>
+</body>
+</html>

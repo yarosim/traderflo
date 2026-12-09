@@ -73,3 +73,16 @@ h4{margin:.6em 0 .4em}
 @media (max-width:1000px){.desk{grid-template-columns:1fr 1fr;grid-template-areas:"chart chart" "agents acct" "ctx ctx" "tables tables" "log log"}}
 @media (max-width:640px){.desk{grid-template-columns:1fr;grid-template-areas:"acct" "chart" "ctx" "agents" "tables" "log"}.cv-main{height:260px}}
 @media (prefers-reduced-motion:reduce){.ticker-move{animation:none;padding-left:0}.dot.live,.match.on,tr.flash.g,tr.flash.r{animation:none}}
+
+.crumbs{font-size:.9rem;color:var(--muted);margin:0 0 12px}.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{text-decoration:underline}
+.crumbs [aria-current=page]{color:var(--text)}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:12px 0}
+.text-link{font-weight:600}
+.cta-micro{margin-top:0}
+.cta-mid{margin:22px 0;border-color:#24507a}
+.cta-bar{position:fixed;z-index:30;left:0;right:0;bottom:0;background:#0d1628;border-top:1px solid var(--line);padding:10px 0}
+.cta-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.cta-note{color:var(--muted);font-size:.85rem}
+body.cta-open{padding-bottom:78px}
+.guide-list{padding-left:1.2em}.guide-list li{margin:.45em 0}
+@media (max-width:600px){.cta-bar .btn{flex:1 1 100%;text-align:center}.cta-bar .wrap{justify-content:center}}

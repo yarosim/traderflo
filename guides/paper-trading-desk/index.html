@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://jalyoqhfvjgkdpplxfbn.supabase.co https://traderflo-api.yarosimpro.workers.dev; frame-src https://www.tradingview-widget.com; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Paper trading strategy desk, explained | TraderFlo</title>
+<meta name="description" content="What the TraderFlo Strategy Desk simulates: rule cards, a labelled DEMO session, and a paper replay with no broker orders. Educational, not financial advice.">
+<link rel="canonical" href="https://yarosim.github.io/traderflo/guides/paper-trading-desk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Paper trading strategy desk, explained | TraderFlo">
+<meta property="og:description" content="What the TraderFlo Strategy Desk simulates: rule cards, a labelled DEMO session, and a paper replay with no broker orders. Educational, not financial advice.">
+<meta property="og:url" content="https://yarosim.github.io/traderflo/guides/paper-trading-desk/">
+<meta property="og:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paper trading strategy desk, explained | TraderFlo">
+<meta name="twitter:description" content="What the TraderFlo Strategy Desk simulates: rule cards, a labelled DEMO session, and a paper replay with no broker orders. Educational, not financial advice.">
+<meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
+<meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"Paper desk"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the Strategy Desk send orders to a broker?","acceptedAnswer":{"@type":"Answer","text":"No. It is a paper replay. It does not connect to a broker, an exchange, or a wallet, and it does not place a real order."}},{"@type":"Question","name":"What is the DEMO session?","acceptedAnswer":{"@type":"Answer","text":"A synthetic series generated on the server from a seed you pick. The token, the copy-buy figures, and the headlines are invented. A result on DEMO data says nothing about any real market."}},{"@type":"Question","name":"Can I replay my own CSV today?","acceptedAnswer":{"@type":"Answer","text":"CSV replay is listed for Pro and Elite. Those plans are not open yet. The free desk replays the DEMO session, with a daily cap."}},{"@type":"Question","name":"Is the aggressive example a strategy?","acceptedAnswer":{"@type":"Answer","text":"No. It is labelled on the desk as a high-risk illustration: a very large fraction of equity, a wide stop, and simulated leverage. It is not a recommendation, and the rule types it needs are not on the free plan."}}]}]}</script>
+<script src="../../assets/js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="../../assets/js/core.js"></script>
+<script src="../../assets/js/utm.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../../">Trader<span>Flo</span></a>
+<nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../markets/">Markets</a><a href="../../watchlist/">Watchlist</a><a href="../../calculator/">Risk calculator</a><a href="../../journal/">Journal</a><a href="../../backtest/">Backtester</a><a href="../../desk/">Strategy Desk</a><a href="../../guides/" aria-current="page">Guides</a><a href="../../pricing/">Pricing</a></nav>
+<div id="authbox" aria-live="polite"></div>
+</div></header>
+<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></div>
+<main id="main"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span aria-hidden="true">/</span> <a href="../../guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">Paper desk</span></nav>
+<h1>Paper trading Strategy Desk, explained</h1>
+<p class="lead">The <a href="../../desk/">Strategy Desk</a> replays rules you write against a labelled DEMO session, or against a CSV on plans that are not open yet. Every figure it shows is simulated. It is not a signal, and it is not a connection to a market.</p>
+<p class="cta-row"><a class="btn" href="../../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
+<p class="muted">Educational tools, not financial advice. Simulated results do not predict future results.</p>
+<h2>What you are looking at</h2>
+<p>You build rules as cards. Entry rules have to all pass, or the entry is skipped and the desk logs the reason. The replay walks bars in time order. A signal at a bar's close is filled at the next bar's open. You set a fee per side and a slippage figure, in basis points, and those are applied to the paper fill. Stops are checked before targets inside a bar, which is the cautious assumption when a bar's path is unknown. The desk does not know which came first inside a real bar, because a CSV bar does not say.</p>
+<p>The screen marks the run as simulated. The DEMO label stays on DEMO data. Blue and yellow markers are paper buys and paper sells. The shaded band is volume at price computed from the bars on screen, not an order book.</p>
+<aside class="card cta-mid"><h2>Position-size calculator</h2><p>Size every position from your stop, in your browser, before you risk money.</p><p><a class="btn" href="../../calculator/">Position-size calculator</a></p><p class="muted">Educational tools, not financial advice.</p></aside>
+<h2>DEMO data is invented</h2>
+<p>The free desk uses a DEMO session. The server builds it from the session number you type. The token is invented. Copy-buy amounts and headlines in that series are invented. Two people who type the same session number get the same series, because the seed is fixed. That makes a bug easier to report. It does not make the series a market. A pretty equity curve on DEMO data is a picture of the invented series plus your rules. It is not evidence about any coin, stock, or strategy you might trade.</p>
+<p>CSV replay, more saved rule sets, trailing stops, and headline rules are listed for Pro and Elite. Those plans are not open, and this site does not take payment for them. On the free plan you can save one rule set, use the copy trigger, floor, sizing, stop, take profit, and time-limit rules, and run the DEMO replay up to the daily cap shown on the pricing page (20 replays per 24 hours).</p>
+<h2>The aggressive example</h2>
+<p>The desk includes a preset that sizes most of the paper equity on each trade, uses a wide stop, and applies simulated leverage to headlines. The page tells you that rules like that can lose the whole account in one move, and that gaps can skip stops. Loading it requires you to acknowledge that it is an illustration of extreme risk, not a strategy to follow. It also needs rule types that are not on the free plan. Leave it alone unless you are studying how fast a reckless rule fails in a simulator.</p>
+<h2>How this differs from the backtester</h2>
+<p>The <a href="../sma-crossover-backtest/">SMA backtest</a> is a long-or-flat moving-average test on OHLC bars you upload. The desk is a rule-card replay aimed at a paper account, with skip reasons and, on DEMO, an invented token. Neither one submits an order. Neither one is financial advice. If you want a size before you ever write a rule, use the <a href="../../calculator/#calc">position-size calculator</a>. It does not need an account, and it does not use DEMO data.</p>
+<p>The other TraderFlo name on the web, the Yaro Security paper desk linked in the footer, is a different page with its own positioning. This guide describes only the desk on this site.</p>
+
+<h2>Questions</h2>
+<h3>Does the Strategy Desk send orders to a broker?</h3><p>No. It is a paper replay. It does not connect to a broker, an exchange, or a wallet, and it does not place a real order.</p>
+<h3>What is the DEMO session?</h3><p>A synthetic series generated on the server from a seed you pick. The token, the copy-buy figures, and the headlines are invented. A result on DEMO data says nothing about any real market.</p>
+<h3>Can I replay my own CSV today?</h3><p>CSV replay is listed for Pro and Elite. Those plans are not open yet. The free desk replays the DEMO session, with a daily cap.</p>
+<h3>Is the aggressive example a strategy?</h3><p>No. It is labelled on the desk as a high-risk illustration: a very large fraction of equity, a wide stop, and simulated leverage. It is not a recommendation, and the rule types it needs are not on the free plan.</p>
+</div></main>
+<footer class="site"><div class="wrap">
+<h2>Related free tools</h2>
+<ul>
+<li><a href="https://yarosim.github.io/moneywisemastery/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=moneywisemastery">Money Moves Workbook</a> — a car true-cost calculator and budget worksheet. Educational, not financial advice.</li>
+<li><a href="https://yarosim.github.io/yarosecurity/tradebpt/?utm_source=traderflo&amp;utm_medium=crosslink&amp;utm_campaign=tradebpt">Yaro Security paper desk</a> — a separate on-device paper desk and calculators. Not this site's plans.</li>
+</ul>
+<p><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results.</p>
+<p>TraderFlo provides software tools for education and record-keeping. Nothing here is a recommendation to buy or sell any security, currency, commodity or crypto-asset. TraderFlo is not a broker, investment adviser or exchange, and does not execute trades.</p>
+<p>Charts, quotes and screeners are free widgets by <a href="https://www.tradingview.com/" rel="noopener nofollow">TradingView</a>; some exchanges' quotes are delayed. Backtests run only on data you supply or on labelled synthetic demo data.</p>
+<p><a href="../../terms/">Terms</a> · <a href="../../privacy/">Privacy</a> · <a href="../../risk/">Risk disclosure</a> · <a href="../../pricing/">Pricing</a> · <a href="../../guides/">Guides</a> · <a href="https://github.com/yarosim/traderflo/security/advisories/new" rel="noopener">Report a security issue</a></p>
+<p>&copy; 2026 TraderFlo. Built with AI assistance and reviewed for accuracy.</p>
+</div></footer>
+<div id="cta-bar" class="cta-bar" hidden>
+<div class="wrap"><a class="btn" href="../../calculator/#calc">Position-size calculator</a> <span class="cta-note">Educational tools, not financial advice.</span></div>
+</div>
+</body>
+</html>
