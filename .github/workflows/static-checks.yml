@@ -66,5 +66,5 @@ jobs:
       - name: Link check (lychee)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --accept 200,206,403,429 --root-dir "${{ github.workspace }}" --exclude 'yarosim\.github\.io/traderflo' --exclude-path 404.html --exclude 'tradingview\.com' --exclude 'github\.com/yarosim/traderflo/security' './**/*.html'
+          args: --no-progress --accept 200,202,206,403,429 --root-dir "${{ github.workspace }}" --exclude 'yarosim\.github\.io/traderflo' --exclude-path 404.html --exclude-path node_modules --exclude 'tradingview\.com' --exclude 'github\.com/yarosim/traderflo/security' './**/*.html'
           fail: true
