@@ -22,12 +22,11 @@
 <meta name="twitter:description" content="Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk % and stop.">
 <meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TraderFlo position-size calculator","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk percent, and stop.","url":"https://yarosim.github.io/traderflo/calculator/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Risk calculator"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the position-size calculator need an account?","acceptedAnswer":{"@type":"Answer","text":"No. It runs in your browser and does not send what you type to a server."}},{"@type":"Question","name":"Which markets can it size?","acceptedAnswer":{"@type":"Answer","text":"Stocks and ETFs in shares, crypto rounded down to the decimal places you set, forex in lots from pip size and lot units, and futures in contracts from the point value you enter."}},{"@type":"Question","name":"How is the size worked out?","acceptedAnswer":{"@type":"Answer","text":"Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by how much one unit loses if price goes from the entry to the stop. The result is rounded down."}},{"@type":"Question","name":"Is the result financial advice or a promise of profit?","acceptedAnswer":{"@type":"Answer","text":"No. It is educational arithmetic. It does not tell you whether to take a trade. Check your broker's contract size, fees, and margin rules before you trade. Trading can lose money, including more than you deposit if you use leverage."}}]}]}</script>
-<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
-<script type="module" src="../assets/js/core.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"TraderFlo position-size calculator","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk percent, and stop.","url":"https://yarosim.github.io/traderflo/calculator/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Risk calculator"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the position-size calculator need an account?","acceptedAnswer":{"@type":"Answer","text":"No. It runs in your browser and does not send what you type to a server."}},{"@type":"Question","name":"Which markets can it size?","acceptedAnswer":{"@type":"Answer","text":"Stocks and ETFs in shares, crypto rounded down to the decimal places you set, forex in lots from pip size and lot units, and futures in contracts from the point value you enter."}},{"@type":"Question","name":"How is the size worked out?","acceptedAnswer":{"@type":"Answer","text":"Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by the stop distance plus any optional round-trip fees and slippage. The result is rounded down."}},{"@type":"Question","name":"Is the result financial advice or a promise of profit?","acceptedAnswer":{"@type":"Answer","text":"No. It is educational arithmetic. It does not tell you whether to take a trade. Check your broker's contract size, fees, and margin rules before you trade. Trading can lose money, including more than you deposit if you use leverage."}}]}]}</script>
 <script type="module" src="../assets/js/calculator.js"></script>
 <script src="../assets/js/utm.js" defer></script>
 </head>
@@ -36,13 +35,14 @@
 <header class="site"><div class="wrap">
 <a class="brand" href="../">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/" aria-current="page">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/">Strategy Desk</a><a href="../guides/">Guides</a><a href="../pricing/">Pricing</a></nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="../account/">Sign in</a> <a href="../account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Risk calculator</span></nav>
 <h1>Position-size and risk calculator</h1>
 <p class="lead">Size a trade from the most you are willing to lose. Works without an account. Nothing you type leaves your browser.</p>
+<p class="sim-label"><strong>Simulated, not financial advice.</strong> This calculator is educational arithmetic. It does not place orders.</p>
 <p class="cta-row"><a class="btn" href="../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
 <p>The longer explanation, with a worked example for stocks, forex, and crypto, is in the <a href="../guides/position-size-calculator/">position-size guide</a>.</p>
 <form id="calc" class="card" novalidate>
@@ -56,14 +56,16 @@
 <div><label for="c-stop">Stop-loss price</label><input id="c-stop" type="number" inputmode="decimal" min="0" step="any" value="95"></div>
 <div><label for="c-target">Target price (optional)</label><input id="c-target" type="number" inputmode="decimal" min="0" step="any" value="110"></div>
 <div><label for="c-leverage">Leverage (optional, e.g. 2)</label><input id="c-leverage" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="c-costs">Fees + slippage, round trip (% of entry, optional)</label><input id="c-costs" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
 </div>
-<div class="row" data-for="crypto"><div><label for="c-decimals">Decimal places allowed by your exchange</label><input id="c-decimals" type="number" min="0" max="8" step="1" value="4"></div></div>
-<div class="row" data-for="forex">
+<p class="muted">Leave fees + slippage at 0 to size from the stop alone. A value of 1 means 1% of the entry notional for the whole round trip. Break-even move is that same percent: the price has to move that far just to cover the costs you typed. Simulated, not financial advice.</p>
+<div class="row hidden" data-for="crypto"><div><label for="c-decimals">Decimal places allowed by your exchange</label><input id="c-decimals" type="number" min="0" max="8" step="1" value="4"></div></div>
+<div class="row hidden" data-for="forex">
 <div><label for="c-pip">Pip size (0.0001; 0.01 for JPY pairs)</label><input id="c-pip" type="number" step="any" value="0.0001"></div>
 <div><label for="c-lot">Units per standard lot</label><input id="c-lot" type="number" step="any" value="100000"></div>
 <div><label for="c-conv">Quote-to-account currency rate (1 if quote is your currency)</label><input id="c-conv" type="number" step="any" value="1"></div>
 </div>
-<div class="row" data-for="futures"><div><label for="c-pointvalue">Point value per contract (e.g. ES 50, NQ 20, CL 1000)</label><input id="c-pointvalue" type="number" step="any" value="50"></div></div>
+<div class="row hidden" data-for="futures"><div><label for="c-pointvalue">Point value per contract (e.g. ES 50, NQ 20, CL 1000)</label><input id="c-pointvalue" type="number" step="any" value="50"></div></div>
 <button class="btn" type="submit">Calculate</button>
 </form>
 <h2>Result</h2>
@@ -73,7 +75,7 @@
 <h2>Questions</h2>
 <h3>Does the position-size calculator need an account?</h3><p>No. It runs in your browser and does not send what you type to a server.</p>
 <h3>Which markets can it size?</h3><p>Stocks and ETFs in shares, crypto rounded down to the decimal places you set, forex in lots from pip size and lot units, and futures in contracts from the point value you enter.</p>
-<h3>How is the size worked out?</h3><p>Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by how much one unit loses if price goes from the entry to the stop. The result is rounded down.</p>
+<h3>How is the size worked out?</h3><p>Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by the stop distance plus any optional round-trip fees and slippage. The result is rounded down.</p>
 <h3>Is the result financial advice or a promise of profit?</h3><p>No. It is educational arithmetic. It does not tell you whether to take a trade. Check your broker&#x27;s contract size, fees, and margin rules before you trade. Trading can lose money, including more than you deposit if you use leverage.</p>
 </div></main>
 <footer class="site"><div class="wrap">

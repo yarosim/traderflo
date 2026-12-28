@@ -33,6 +33,7 @@ Webhook endpoint to register in Stripe: `https://traderflo-api.yarosimpro.worker
 ## Develop
     python3 tools/build_pages.py      # regenerate HTML
     cd worker && npm test             # Worker unit tests
+    npm ci && npx playwright install chromium && npm run test:e2e   # calculator/backtester cost math and smoke tests
 
 Changes go through a branch + PR; `main` is protected (PR + required checks).
 

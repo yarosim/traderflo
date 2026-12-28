@@ -23,6 +23,29 @@ test('fees reduce return', () => {
   const b = runBacktest({ strategy: 'sma_cross', params: { fast: 3, slow: 10 }, bars: mk(closes), fee_bps: 50 });
   assert.ok(b.total_return_pct < a.total_return_pct);
 });
+test('known cost example: 1% commission per side and 0.5% slippage reduce a one-trade uptrend', () => {
+  // Example bars only: a straight climb so SMA 5/20 takes one long and holds it.
+  const closes = Array.from({ length: 80 }, (_, i) => 100 + i);
+  const bars = cleanBars(mk(closes), 1000);
+  const gross = runBacktest({ strategy: 'sma_cross', params: { fast: 5, slow: 20 }, bars, commission_pct: 0, slippage_pct: 0, commission_fixed: 0 });
+  const net = runBacktest({ strategy: 'sma_cross', params: { fast: 5, slow: 20 }, bars, commission_pct: 1, slippage_pct: 0.5, commission_fixed: 0, start_equity: 10000 });
+  assert.equal(gross.trades, 1);
+  assert.equal(net.trades, 1);
+  assert.equal(gross.gross_return_pct, gross.net_return_pct);
+  assert.ok(net.net_return_pct < net.gross_return_pct);
+  assert.ok(net.cost_drag_pct > 0);
+  // Entry fill is the next open after the signal, marked up by 0.5% slippage.
+  const rawOpen = bars.find(b => b[0] === net.trade_list[0].entry_time)[1];
+  assert.ok(Math.abs(net.trade_list[0].entry_price - rawOpen * 1.005) < 1e-6);
+});
+test('fixed commission uses start equity and still reports trade count', () => {
+  const closes = Array.from({ length: 80 }, (_, i) => 100 + i);
+  const bars = cleanBars(mk(closes), 1000);
+  const a = runBacktest({ strategy: 'sma_cross', params: { fast: 5, slow: 20 }, bars, commission_pct: 0, slippage_pct: 0, commission_fixed: 0, start_equity: 10000 });
+  const b = runBacktest({ strategy: 'sma_cross', params: { fast: 5, slow: 20 }, bars, commission_pct: 0, slippage_pct: 0, commission_fixed: 10, start_equity: 10000 });
+  assert.equal(b.trades, 1);
+  assert.ok(b.net_return_pct < a.net_return_pct);
+});
 test('all strategies run', () => {
   const closes = Array.from({ length: 300 }, (_, i) => 100 + 10 * Math.sin(i / 7) + i * 0.1);
   for (const s of ['sma_cross', 'ema_cross', 'rsi_reversion', 'donchian_breakout']) {

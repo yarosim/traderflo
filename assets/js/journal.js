@@ -1,4 +1,5 @@
 import { $, el, sb, say, friendly, getPlan, fmt, toCSV, parseCSV, downloadText, TIER_NAME } from './core.js';
+import { COST_DEFAULTS, journalRoundTripCost, grossPnl } from './costs.js';
 const COLS = ['market', 'symbol', 'side', 'quantity', 'multiplier', 'entry_price', 'stop_price', 'exit_price', 'fees', 'opened_at', 'closed_at', 'setup', 'notes'];
 const msg = $('#j-msg'); let rows = [], plan, editing = null;
 const num = v => (v === '' || v === null || v === undefined) ? null : Number(v);
@@ -33,21 +34,44 @@ function renderTable() {
 function renderStats() {
   const closed = rows.filter(r => r.pnl !== null), wins = closed.filter(r => r.pnl > 0), losses = closed.filter(r => r.pnl < 0);
   const sum = a => a.reduce((s, r) => s + Number(r.pnl), 0);
-  const stats = [['Net P&L (closed)', fmt(sum(closed))], ['Closed trades', closed.length], ['Win rate', closed.length ? fmt(wins.length / closed.length * 100, 1) + '%' : '–'],
+  const gross = closed.reduce((s, r) => s + (grossPnl(r) || 0), 0);
+  const drag = closed.reduce((s, r) => s + Number(r.fees || 0), 0);
+  const stats = [['Gross P&L (closed)', fmt(gross)], ['Net P&L (closed)', fmt(sum(closed))], ['Total cost drag', fmt(drag)], ['Closed trades', closed.length],
+    ['Win rate', closed.length ? fmt(wins.length / closed.length * 100, 1) + '%' : '–'],
     ['Average win', wins.length ? fmt(sum(wins) / wins.length) : '–'], ['Average loss', losses.length ? fmt(sum(losses) / losses.length) : '–'], ['Open trades', rows.length - closed.length]];
   $('#j-stats').replaceChildren(...stats.map(([k, v]) => el('div', { class: 'stat' }, el('b', {}, String(v)), el('span', {}, k))));
+}
+function fillCostEstimate() {
+  const f = $('#j-form');
+  const fees = journalRoundTripCost({
+    entry: f.entry_price.value, exit: f.exit_price.value, quantity: f.quantity.value, multiplier: f.multiplier.value || 1,
+    commissionPct: f.commission_pct.value, commissionFixed: f.commission_fixed.value, slippagePct: f.slippage_pct.value, extraFees: f.fees.value,
+  });
+  const box = $('#j-cost-preview');
+  if (box) box.textContent = 'Estimated round-trip cost for this row: ' + fmt(fees) + '. This amount is stored in fees and subtracted from P&L.';
 }
 function edit(r) {
   editing = r.id; const f = $('#j-form');
   for (const c of COLS) { const i = f.elements[c]; if (!i) continue; i.value = (c === 'opened_at' || c === 'closed_at') ? local(r[c]) : (r[c] ?? ''); }
+  if (f.commission_pct) { f.commission_pct.value = '0'; f.commission_fixed.value = '0'; f.slippage_pct.value = '0'; }
   $('#j-submit').textContent = 'Save changes'; $('#j-cancel').classList.remove('hidden'); f.scrollIntoView({ behavior: 'smooth' }); f.elements.symbol.focus();
 }
-function resetForm() { editing = null; $('#j-form').reset(); $('#j-submit').textContent = 'Add trade'; $('#j-cancel').classList.add('hidden'); }
+function resetForm() {
+  editing = null; $('#j-form').reset(); $('#j-submit').textContent = 'Add trade'; $('#j-cancel').classList.add('hidden');
+  const f = $('#j-form');
+  if (f.commission_pct) { f.commission_pct.value = String(COST_DEFAULTS.commissionPct); f.commission_fixed.value = String(COST_DEFAULTS.commissionFixed); f.slippage_pct.value = String(COST_DEFAULTS.slippagePct); }
+  fillCostEstimate();
+}
 $('#j-cancel').addEventListener('click', resetForm);
+$('#j-fill-costs')?.addEventListener('click', fillCostEstimate);
+if ($('#j-commission-pct') && !$('#j-commission-pct').value) $('#j-commission-pct').value = String(COST_DEFAULTS.commissionPct);
 $('#j-form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   const rec = { market: f.market.value, symbol: f.symbol.value.trim().toUpperCase(), side: f.side.value, quantity: num(f.quantity.value), multiplier: num(f.multiplier.value) || 1,
-    entry_price: num(f.entry_price.value), stop_price: num(f.stop_price.value), exit_price: num(f.exit_price.value), fees: num(f.fees.value) || 0,
+    entry_price: num(f.entry_price.value), stop_price: num(f.stop_price.value), exit_price: num(f.exit_price.value),
+    fees: journalRoundTripCost({ entry: f.entry_price.value, exit: f.exit_price.value, quantity: f.quantity.value, multiplier: f.multiplier.value || 1,
+      commissionPct: f.commission_pct ? f.commission_pct.value : 0, commissionFixed: f.commission_fixed ? f.commission_fixed.value : 0,
+      slippagePct: f.slippage_pct ? f.slippage_pct.value : 0, extraFees: num(f.fees.value) || 0 }),
     opened_at: iso(f.opened_at.value) || new Date().toISOString(), closed_at: iso(f.closed_at.value), setup: f.setup.value.trim() || null, notes: f.notes.value.trim() || null };
   if (rec.exit_price && !rec.closed_at) rec.closed_at = new Date().toISOString();
   const q = editing ? sb.from('journal_trades').update(rec).eq('id', editing) : sb.from('journal_trades').insert(rec);

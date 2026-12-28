@@ -22,12 +22,11 @@
 <meta name="twitter:description" content="Free educational trading tools: size every position from your stop, log trades with R-multiples, backtest simple rules on your own data. Paper-only.">
 <meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"TraderFlo","url":"https://yarosim.github.io/traderflo/","description":"Free educational trading tools: size every position from your stop, log trades with R-multiples, backtest simple rules on your own data. Paper-only.","publisher":{"@id":"https://yarosim.github.io/traderflo/#org"}},{"@type":"Organization","@id":"https://yarosim.github.io/traderflo/#org","name":"TraderFlo","url":"https://yarosim.github.io/traderflo/","logo":"https://yarosim.github.io/traderflo/favicon.svg","sameAs":["https://www.youtube.com/channel/UCG0wUIktaCNZHiW7i0RwU9Q"]},{"@type":"SoftwareApplication","name":"TraderFlo","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Free educational trading tools: size every position from your stop, log trades with R-multiples, backtest simple rules on your own data. Paper-only.","url":"https://yarosim.github.io/traderflo/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
-<script src="./assets/js/vendor/supabase-2.120.0.js" defer></script>
-<script type="module" src="./assets/js/core.js"></script>
 <script type="module" src="./assets/js/home.js"></script>
 <script src="./assets/js/utm.js" defer></script>
 </head>
@@ -36,9 +35,9 @@
 <header class="site"><div class="wrap">
 <a class="brand" href="./">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="./markets/">Markets</a><a href="./watchlist/">Watchlist</a><a href="./calculator/">Risk calculator</a><a href="./journal/">Journal</a><a href="./backtest/">Backtester</a><a href="./desk/">Strategy Desk</a><a href="./guides/">Guides</a><a href="./pricing/">Pricing</a></nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="./account/">Sign in</a> <a href="./account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="./risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="./risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 <h1>Plan the risk. Log the trade. Test the idea.</h1>
 <p class="lead">TraderFlo is a free toolkit for self-directed traders: size every position from your stop, keep an honest trade journal, and backtest simple rules on your own data before risking money.</p>
@@ -49,7 +48,7 @@
 <div class="grid g3">
 <div class="card"><h3>Position-size calculator</h3><p>Shares, coins, forex lots or futures contracts from your account size, risk % and stop distance, with reward-to-risk and margin.</p><a href="calculator/">Open the calculator</a></div>
 <div class="card"><h3>Trade journal</h3><p>Log entries, stops, exits and fees. TraderFlo works out P&amp;L, R-multiples, win rate and averages. Import or export CSV any time.</p><a href="journal/">Open the journal</a></div>
-<div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with fees.</p><a href="backtest/">Open the backtester</a></div>
+<div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with commission and slippage. Results show gross versus net.</p><a href="backtest/">Open the backtester</a></div>
 <div class="card"><h3>Strategy Desk (paper only)</h3><p>Write entry and exit rules as cards, then replay them minute by minute on a labelled DEMO session or your own CSV. See every paper order, every skipped entry and why.</p><a href="desk/">Open the Strategy Desk</a></div>
 <div class="card"><h3>Live markets</h3><p>Interactive charts and screeners for US stocks, ETFs, forex and crypto, from TradingView's free widgets.</p><a href="markets/">Open markets</a></div>
 <div class="card"><h3>Watchlist</h3><p>Save the symbols you follow and see live quotes in one place.</p><a href="watchlist/">Open the watchlist</a></div>
@@ -86,7 +85,7 @@
 <tr><th scope="row">Strategy Desk: sweeps and comparisons</th><td>–</td><td>–</td><td>Sweep up to 100 combinations; compare up to 5 rule sets</td></tr>
 </tbody></table></div>
 <p><a href="pricing/">See pricing</a></p>
-<div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical and leave out slippage, taxes and liquidity.</p></div>
+<div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical. They can include the commission and slippage you type, and they still leave out taxes and liquidity.</p></div>
 </div></main>
 <footer class="site"><div class="wrap">
 <h2>Related free tools</h2>

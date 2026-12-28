@@ -60,15 +60,21 @@ function render(r) {
   const out = $('#bt-out');
   if (r.sweep) {
     out.replaceChildren(el('p', { class: 'warn' }, 'Tested ' + r.tested + ' of ' + r.combos + ' combinations. The best past combination is often curve-fit and may not repeat. Check it on data it was not tuned on.'),
-      el('div', { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': 'Results table' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Parameters', 'Return %', 'Max drawdown %', 'Trades', 'Win rate %', 'Profit factor'].map(h => el('th', { scope: 'col' }, h)))),
-        el('tbody', {}, ...r.results.map(x => el('tr', {}, el('td', {}, Object.entries(x.params).map(([k, v]) => k + '=' + v).join(', ')), el('td', {}, fmt(x.total_return_pct)), el('td', {}, fmt(x.max_drawdown_pct)), el('td', {}, x.trades), el('td', {}, fmt(x.win_rate_pct, 1)), el('td', {}, fmt(x.profit_factor))))))));
+      el('div', { class: 'table-wrap', tabindex: 0, role: 'region', 'aria-label': 'Results table' }, el('table', {}, el('thead', {}, el('tr', {}, ...['Parameters', 'Net %', 'Gross %', 'Cost drag %', 'Max drawdown %', 'Trades', 'Win rate %', 'Profit factor'].map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, ...r.results.map(x => el('tr', {}, el('td', {}, Object.entries(x.params).map(([k, v]) => k + '=' + v).join(', ')), el('td', {}, fmt(x.total_return_pct)), el('td', {}, fmt(x.gross_return_pct)), el('td', {}, fmt(x.cost_drag_pct)), el('td', {}, fmt(x.max_drawdown_pct)), el('td', {}, x.trades), el('td', {}, fmt(x.win_rate_pct, 1)), el('td', {}, fmt(x.profit_factor))))))));
     return;
   }
   const b0 = bars[1][1], bh = r.equity.map(([t]) => { const b = bars.find(z => z[0] >= t) || bars[bars.length - 1]; return [t, b[4] / b0]; });
-  const cards = [['Strategy return', fmt(r.total_return_pct) + '%'], ['Buy and hold', fmt(r.buy_hold_return_pct) + '%'], ['Max drawdown', fmt(r.max_drawdown_pct) + '%'], ['CAGR', r.cagr_pct === null ? '–' : fmt(r.cagr_pct) + '%'],
-    ['Trades', r.trades], ['Winning trades', r.win_rate_pct === null ? '–' : fmt(r.win_rate_pct, 1) + '%'], ['Profit factor', fmt(r.profit_factor)], ['Time in market', fmt(r.exposure_pct, 1) + '%']];
+  const cards = [
+    ['Gross return', fmt(r.gross_return_pct ?? r.total_return_pct) + '%'],
+    ['Net return', fmt(r.net_return_pct ?? r.total_return_pct) + '%'],
+    ['Cost drag', fmt(r.cost_drag_pct ?? 0) + '%'],
+    ['Trades', r.trades],
+    ['Buy and hold', fmt(r.buy_hold_return_pct) + '%'], ['Max drawdown', fmt(r.max_drawdown_pct) + '%'], ['CAGR', r.cagr_pct === null ? '–' : fmt(r.cagr_pct) + '%'],
+    ['Winning trades', r.win_rate_pct === null ? '–' : fmt(r.win_rate_pct, 1) + '%'], ['Profit factor', fmt(r.profit_factor)], ['Time in market', fmt(r.exposure_pct, 1) + '%']];
   out.replaceChildren(
     demo ? el('p', { class: 'warn' }, 'These results use synthetic demo data, not real prices.') : '',
+    el('p', { class: 'muted' }, 'Gross ignores commission and slippage. Net subtracts the costs you entered. Cost drag is gross minus net, in percentage points. Simulated, not financial advice.'),
     el('div', { class: 'grid g4' }, ...cards.map(([k, v]) => el('div', { class: 'stat' }, el('b', {}, String(v)), el('span', {}, k)))),
     el('h3', {}, 'Equity curve'), el('p', { class: 'muted' }, 'Blue: strategy. Yellow: buy and hold. Starting value = 0%.'),
     el('div', { class: 'card chart' }, svgChart([{ pts: r.equity }, { pts: bh }], 'Equity curve of the strategy compared with buy and hold')),
@@ -81,7 +87,9 @@ $('#bt-form').addEventListener('submit', async e => {
   if (!bars) { say(msg, 'Load a CSV or the demo data first.', 'bad'); return; }
   const strategy = $('#bt-strategy').value, params = {};
   for (const [k] of PARAMS[strategy]) params[k] = Number($('#p-' + k).value);
-  const body = { strategy, params, bars, fee_bps: Number($('#bt-fee').value) || 0 };
+  const commissionPct = Number($('#bt-commission').value);
+  const body = { strategy, params, bars, commission_pct: Number.isFinite(commissionPct) ? commissionPct : 0, fee_bps: (Number.isFinite(commissionPct) ? commissionPct : 0) * 100,
+    commission_fixed: Number($('#bt-fixed').value) || 0, slippage_pct: Number($('#bt-slip').value) || 0, start_equity: Number($('#bt-equity').value) || 10000 };
   if ($('#bt-sweep').checked) { body.sweep = {}; for (const [k] of PARAMS[strategy].slice(0, 2)) body.sweep[k] = { from: +$('#sw-' + k + '-from').value, to: +$('#sw-' + k + '-to').value, step: +$('#sw-' + k + '-step').value }; }
   say(msg, 'Running…'); $('#bt-run').disabled = true;
   try { last = await api('/api/backtest', body); render(last); say(msg, 'Done. ' + (last.plan ? last.plan.remaining + ' backtests left in the last 24 hours on your plan.' : ''), 'ok'); }

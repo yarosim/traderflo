@@ -1,4 +1,4 @@
-import { $, tvWidget } from './core.js';
+import { $, tvWidget } from './ui.js';
 const form = $('#chart-form'), input = $('#chart-symbol');
 const params = new URLSearchParams(location.search);
 const sym = (params.get('symbol') || 'NASDAQ:AAPL').toUpperCase().replace(/[^A-Z0-9:._!/-]/g, '');
