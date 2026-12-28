@@ -91,7 +91,7 @@ async function handleBacktest(env, req) {
     return fail(env, req, m ? (m[1] === 'BAD_INPUT' ? 400 : 403) : 502, m ? m[1] : 'GATE_ERROR', m ? m[2] : 'Could not check your plan. Try again.');
   }
   try {
-    const result = runBacktest({ strategy, params: body.params || {}, bars, fee_bps: body.fee_bps, sweep: body.sweep || null });
+    const result = runBacktest({ strategy, params: body.params || {}, bars, fee_bps: body.fee_bps, commission_pct: body.commission_pct, commission_fixed: body.commission_fixed, slippage_pct: body.slippage_pct, start_equity: body.start_equity, sweep: body.sweep || null });
     return json(env, req, { ...result, plan: gate.data, bars: bars.length });
   } catch (e) { return fail(env, req, 400, 'BAD_INPUT', String(e.message).replace(/^BAD_INPUT: /, '')); }
 }

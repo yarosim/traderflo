@@ -22,6 +22,7 @@
 <meta name="twitter:description" content="Log trades, track P&amp;L, R-multiples and win rate. Free plan: 30 new trades per month. CSV import and export.">
 <meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
@@ -36,12 +37,13 @@
 <header class="site"><div class="wrap">
 <a class="brand" href="../">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/" aria-current="page">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/">Strategy Desk</a><a href="../guides/">Guides</a><a href="../pricing/">Pricing</a></nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="../account/">Sign in</a> <a href="../account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Journal</span></nav>
 <h1>Trade journal</h1>
+<p class="sim-label"><strong>Simulated, not financial advice.</strong> The journal records trades you type. It does not connect to a broker.</p>
 <p class="cta-row"><a class="btn" href="../calculator/#calc">Try the calculator (no sign-up)</a></p><p class="muted cta-micro">Educational tools, not financial advice.</p>
 <p>What each field means, and how an R-multiple is calculated from entry, stop, and exit, is in the <a href="../guides/trading-journal-r-multiple/">journal and R-multiple guide</a>.</p>
 <div id="j-signed-out" class="notice"><p><a href="../account/#signup">Create a free account</a> or <a href="../account/">sign in</a> to keep a private trade journal. Only you can see your trades.</p></div>
@@ -59,8 +61,16 @@
 <div><label for="j-entry">Entry price</label><input id="j-entry" name="entry_price" type="number" step="any" min="0" required></div>
 <div><label for="j-stop">Stop price (for R)</label><input id="j-stop" name="stop_price" type="number" step="any" min="0"></div>
 <div><label for="j-exit">Exit price (blank if open)</label><input id="j-exit" name="exit_price" type="number" step="any" min="0"></div>
-<div><label for="j-fees">Fees and commissions</label><input id="j-fees" name="fees" type="number" step="any" min="0" value="0"></div>
+<div><label for="j-fees">Other fees (account currency)</label><input id="j-fees" name="fees" type="number" step="any" min="0" value="0"></div>
 </div>
+<div class="row">
+<div><label for="j-commission-pct">Commission per side (%)</label><input id="j-commission-pct" name="commission_pct" type="number" step="any" min="0" value="0.10"></div>
+<div><label for="j-commission-fixed">Fixed commission per side</label><input id="j-commission-fixed" name="commission_fixed" type="number" step="any" min="0" value="0"></div>
+<div><label for="j-slippage-pct">Slippage per side (%)</label><input id="j-slippage-pct" name="slippage_pct" type="number" step="any" min="0" value="0.05"></div>
+</div>
+<p class="muted">Defaults are assumptions: 0.10% commission per side (Binance Regular User spot schedule), 0 fixed commission, and 0.05% slippage per side as a placeholder. Replace them with your own costs. Stored P&amp;L is net of these costs plus other fees.</p>
+<p><button id="j-fill-costs" class="btn small secondary" type="button">Estimate costs for this row</button></p>
+<p id="j-cost-preview" class="muted" aria-live="polite"></p>
 <div class="row">
 <div><label for="j-opened">Opened</label><input id="j-opened" name="opened_at" type="datetime-local"></div>
 <div><label for="j-closed">Closed</label><input id="j-closed" name="closed_at" type="datetime-local"></div>

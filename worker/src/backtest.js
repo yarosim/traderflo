@@ -64,19 +64,70 @@ export function positions(strategy, p, bars) {
   return pos;
 }
 
-export function simulate(bars, pos, feeBps) {
-  const fee = Math.max(0, Math.min(Number(feeBps) || 0, 500)) / 10000;
-  const n = bars.length; let eq = 1, cur = 0, inMkt = 0, peak = 1, maxDD = 0;
+// Documented cost defaults used by the site forms. They are assumptions, not a quote for any account.
+// Commission 0.10% per side matches Binance Regular User spot maker/taker 0.100%:
+// https://www.binance.com/en/fee/trading and https://www.binance.com/en/support/faq/detail/115000429332
+// Fixed commission defaults to 0 because some brokers advertise commission-free ETF/stock trades;
+// Investor.gov notes commissions may still apply: https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-24
+// Slippage 0.05% per side is an educational placeholder. Investor.gov describes the bid-ask spread as a
+// hidden trading cost, and its ETF example ($60.00 ask / $59.50 bid) is an illustration, not this default:
+// https://www.investor.gov/introduction-investing/investing-basics/glossary/bid-ask-spread
+// Start equity 10000 is an example account size used only to turn a fixed dollar commission into a fraction of equity.
+export const COST_DEFAULTS = { commission_pct: 0.10, commission_fixed: 0, slippage_pct: 0.05, start_equity: 10000 };
+
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+
+export function normalizeCosts(input = {}) {
+  const src = input && typeof input === 'object' ? input : { fee_bps: input };
+  let commissionPct;
+  if (src.commission_pct !== undefined && src.commission_pct !== null && src.commission_pct !== '') commissionPct = Number(src.commission_pct);
+  else if (src.fee_bps !== undefined && src.fee_bps !== null && src.fee_bps !== '') commissionPct = Number(src.fee_bps) / 100;
+  else commissionPct = 0;
+  if (!Number.isFinite(commissionPct) || commissionPct < 0) commissionPct = 0;
+  commissionPct = clamp(commissionPct, 0, 5);
+  const commissionFixed = clamp(Number(src.commission_fixed) || 0, 0, 1e6);
+  const slippagePct = clamp(Number(src.slippage_pct) || 0, 0, 5);
+  const startEquity = clamp(Number(src.start_equity) || COST_DEFAULTS.start_equity, 1, 1e12);
+  return {
+    commission_pct: commissionPct,
+    commission_fixed: commissionFixed,
+    slippage_pct: slippagePct,
+    start_equity: startEquity,
+    fee: commissionPct / 100,
+    slip: slippagePct / 100,
+  };
+}
+
+function applySideCost(eq, costs) {
+  let next = eq * (1 - costs.fee);
+  if (costs.commission_fixed) next -= costs.commission_fixed / costs.start_equity;
+  return next;
+}
+
+export function simulate(bars, pos, feeBpsOrCosts) {
+  const costs = normalizeCosts(typeof feeBpsOrCosts === 'object' && feeBpsOrCosts !== null ? feeBpsOrCosts : { fee_bps: feeBpsOrCosts });
+  const n = bars.length; let eq = 1, cur = 0, inMkt = 0, peak = 1, maxDD = 0, sides = 0;
   const equity = new Array(n).fill(1), trades = []; let open = null;
   for (let i = 1; i < n; i++) {
     const [t, o, , , cl] = bars[i]; const prevC = bars[i - 1][4];
-    if (cur) eq *= o / prevC;
     const want = pos[i - 1];
     if (want !== cur) {
-      eq *= 1 - fee;
-      if (want) open = { entry_time: t, entry_price: o, eq_in: eq };
-      else if (open) { trades.push({ ...open, exit_time: t, exit_price: o, return_pct: (eq / open.eq_in - 1) * 100 }); open = null; }
+      if (cur && !want) {
+        const fill = o * (1 - costs.slip);
+        eq *= fill / prevC;
+        eq = applySideCost(eq, costs); sides++;
+        if (open) { trades.push({ ...open, exit_time: t, exit_price: fill, return_pct: (eq / open.eq_in - 1) * 100 }); open = null; }
+      } else if (!cur && want) {
+        const fill = o * (1 + costs.slip);
+        eq = applySideCost(eq, costs); sides++;
+        open = { entry_time: t, entry_price: fill, eq_in: eq };
+        eq *= cl / fill; inMkt++;
+        cur = want; equity[i] = eq; peak = Math.max(peak, eq); maxDD = Math.max(maxDD, 1 - eq / peak);
+        continue;
+      }
       cur = want;
+    } else if (cur) {
+      eq *= o / prevC;
     }
     if (cur) { eq *= cl / o; inMkt++; }
     equity[i] = eq; peak = Math.max(peak, eq); maxDD = Math.max(maxDD, 1 - eq / peak);
@@ -96,8 +147,26 @@ export function simulate(bars, pos, feeBps) {
     win_rate_pct: trades.length ? r2(wins.length / trades.length * 100) : null,
     profit_factor: gl > 0 ? r2(gw / gl) : null,
     exposure_pct: r2(inMkt / (n - 1) * 100),
+    sides,
     equity: downsample(bars.map((b, i) => [b[0], Math.round(equity[i] * 10000) / 10000]), 400),
-    trade_list: trades.slice(-300).map(x => ({ ...x, return_pct: r2(x.return_pct) })),
+    trade_list: trades.slice(-300).map(x => ({ ...x, entry_price: Math.round(x.entry_price * 1e8) / 1e8, exit_price: Math.round(x.exit_price * 1e8) / 1e8, return_pct: r2(x.return_pct) })),
+    end_equity: eq,
+  };
+}
+
+function withCostSummary(net, gross, costs) {
+  const r2 = x => Math.round(x * 100) / 100;
+  const { end_equity, sides, ...rest } = net;
+  return {
+    ...rest,
+    gross_return_pct: gross.total_return_pct,
+    net_return_pct: net.total_return_pct,
+    cost_drag_pct: r2(gross.total_return_pct - net.total_return_pct),
+    commission_pct: costs.commission_pct,
+    commission_fixed: costs.commission_fixed,
+    slippage_pct: costs.slippage_pct,
+    start_equity: costs.start_equity,
+    fee_bps: r2(costs.commission_pct * 100),
   };
 }
 
@@ -139,17 +208,24 @@ export function expandSweep(strategy, sweep) {
   return combos;
 }
 
-export function runBacktest({ strategy, params, bars, fee_bps, sweep }) {
+export function runBacktest({ strategy, params, bars, fee_bps, commission_pct, commission_fixed, slippage_pct, start_equity, sweep }) {
+  const costs = normalizeCosts({ fee_bps, commission_pct, commission_fixed, slippage_pct, start_equity });
+  const zero = normalizeCosts({ commission_pct: 0, commission_fixed: 0, slippage_pct: 0, start_equity: costs.start_equity });
   if (sweep) {
     const combos = expandSweep(strategy, sweep); const rows = [];
     for (const c of combos) {
       let p; try { p = validateParams(strategy, { ...params, ...c }); } catch { continue; }
-      const r = simulate(bars, positions(strategy, p, bars), fee_bps);
-      rows.push({ params: p, total_return_pct: r.total_return_pct, max_drawdown_pct: r.max_drawdown_pct, trades: r.trades, win_rate_pct: r.win_rate_pct, profit_factor: r.profit_factor });
+      const pos = positions(strategy, p, bars);
+      const r = simulate(bars, pos, costs);
+      const g = simulate(bars, pos, zero);
+      rows.push({ params: p, total_return_pct: r.total_return_pct, gross_return_pct: g.total_return_pct, cost_drag_pct: Math.round((g.total_return_pct - r.total_return_pct) * 100) / 100, max_drawdown_pct: r.max_drawdown_pct, trades: r.trades, win_rate_pct: r.win_rate_pct, profit_factor: r.profit_factor });
     }
     rows.sort((a, b) => b.total_return_pct - a.total_return_pct);
     return { sweep: true, combos: combos.length, tested: rows.length, results: rows.slice(0, 25) };
   }
   const p = validateParams(strategy, params);
-  return { sweep: false, params: p, ...simulate(bars, positions(strategy, p, bars), fee_bps) };
+  const pos = positions(strategy, p, bars);
+  const net = simulate(bars, pos, costs);
+  const gross = simulate(bars, pos, zero);
+  return { sweep: false, params: p, ...withCostSummary(net, gross, costs) };
 }

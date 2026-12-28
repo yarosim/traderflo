@@ -1,0 +1,12 @@
+{
+  "name": "traderflo-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "build": "python3 tools/build_pages.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

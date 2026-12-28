@@ -22,12 +22,12 @@
 <meta name="twitter:description" content="How to size a stock, forex, crypto, or futures position from account size, risk percent, and stop distance. Free calculator, no sign-up. Not financial advice.">
 <meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/css/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"Position size"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need an account to use the calculator?","acceptedAnswer":{"@type":"Answer","text":"No. The position-size calculator runs in your browser. Nothing you type is sent to a server."}},{"@type":"Question","name":"Does the calculator include fees?","acceptedAnswer":{"@type":"Answer","text":"No. The size is based on the stop distance you enter. Fees, spread, and slippage can make the loss at the stop larger than this figure."}},{"@type":"Question","name":"Why is the size rounded down?","acceptedAnswer":{"@type":"Answer","text":"So the position risks no more than the dollar amount you set, before fees. Rounding down can make the actual risk smaller than that amount. You still have to check your broker's minimum size."}},{"@type":"Question","name":"Is a worked example on this page a trade to copy?","acceptedAnswer":{"@type":"Answer","text":"No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything."}}]}]}</script>
-<script src="../../assets/js/vendor/supabase-2.120.0.js" defer></script>
-<script type="module" src="../../assets/js/core.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yarosim.github.io/traderflo/guides/"},{"@type":"ListItem","position":3,"name":"Position size"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need an account to use the calculator?","acceptedAnswer":{"@type":"Answer","text":"No. The position-size calculator runs in your browser. Nothing you type is sent to a server."}},{"@type":"Question","name":"Does the calculator include fees?","acceptedAnswer":{"@type":"Answer","text":"Only if you type them. The optional fees + slippage field is a round-trip percent of the entry notional. Leave it at 0 to size from the stop alone. Break-even move is that same percent."}},{"@type":"Question","name":"Why is the size rounded down?","acceptedAnswer":{"@type":"Answer","text":"So the position risks no more than the dollar amount you set, including any costs you typed. Rounding down can make the actual risk smaller than that amount. You still have to check your broker's minimum size."}},{"@type":"Question","name":"Is a worked example on this page a trade to copy?","acceptedAnswer":{"@type":"Answer","text":"No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything."}}]}]}</script>
+
 <script src="../../assets/js/utm.js" defer></script>
 </head>
 <body>
@@ -35,9 +35,9 @@
 <header class="site"><div class="wrap">
 <a class="brand" href="../../">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main"><a href="../../">Home</a><a href="../../markets/">Markets</a><a href="../../watchlist/">Watchlist</a><a href="../../calculator/">Risk calculator</a><a href="../../journal/">Journal</a><a href="../../backtest/">Backtester</a><a href="../../desk/">Strategy Desk</a><a href="../../guides/" aria-current="page">Guides</a><a href="../../pricing/">Pricing</a></nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="../../account/">Sign in</a> <a href="../../account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../../risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span aria-hidden="true">/</span> <a href="../../guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">Position size</span></nav>
 <h1>Position size for stocks, forex, and crypto</h1>
@@ -51,6 +51,7 @@
 <h2>Stocks and ETFs</h2>
 <p>Shares equal dollar risk divided by the stop distance, rounded down to a whole share. Direction is long when the stop is below the entry, and short when the stop is above it. The formula uses the distance either way.</p>
 <p>Worked arithmetic, not a trade idea: balance 10,000, risk 1 percent, so dollar risk is 100. Entry 50, stop 48, distance 2. Shares = floor(100 / 2) = 50. Position value at the entry is 50 times 50, which is 2,500. Actual risk at the stop is 100, before fees. Nothing here says to buy 50 shares of any stock.</p>
+<p>Example with costs, still not a trade: same inputs, plus 1 percent round-trip fees and slippage. Cost per share is 0.50. Risk per share is 2.50. Shares = floor(100 / 2.50) = 40. Break-even move is 1 percent. These figures are labelled examples so you can check the calculator.</p>
 <h2>Crypto</h2>
 <p>The division is the same as for stocks. The size is then rounded down to the number of decimal places the exchange allows, from 0 to 8. You set that number. If the exchange only allows whole coins, a small dollar risk can round to zero. That means the risk budget is smaller than one coin at that stop. Widen the risk percent or use a closer stop only if that stop still matches your plan. The calculator will not invent a fractional coin your exchange rejects.</p>
 <h2>Forex</h2>
@@ -61,7 +62,7 @@
 <p>Contracts equal dollar risk divided by (stop distance in points times the point value of one contract), rounded down. You type the point value. The form's placeholder mentions 50, 20, and 1000 only as examples of how contract specs are written. Confirm the spec with your broker. A wrong point value produces a wrong size.</p>
 <h2>What the number leaves out</h2>
 <ul>
-<li>Fees, spread, and slippage. The loss at a real fill can be larger than the stop distance.</li>
+<li>Fees, spread, and slippage, unless you type a round-trip percent into the optional cost field. A real fill can still be worse than that assumption.</li>
 <li>Gaps. Price can trade through the stop, especially on the open or in a thin market.</li>
 <li>Margin and leverage. The optional leverage field estimates margin as position value divided by leverage. It does not make the trade safer. With leverage you can lose more than you deposit.</li>
 <li>Whether the trade is a good idea. The calculator never sees a reason to enter.</li>
@@ -70,8 +71,8 @@
 
 <h2>Questions</h2>
 <h3>Do I need an account to use the calculator?</h3><p>No. The position-size calculator runs in your browser. Nothing you type is sent to a server.</p>
-<h3>Does the calculator include fees?</h3><p>No. The size is based on the stop distance you enter. Fees, spread, and slippage can make the loss at the stop larger than this figure.</p>
-<h3>Why is the size rounded down?</h3><p>So the position risks no more than the dollar amount you set, before fees. Rounding down can make the actual risk smaller than that amount. You still have to check your broker&#x27;s minimum size.</p>
+<h3>Does the calculator include fees?</h3><p>Only if you type them. The optional fees + slippage field is a round-trip percent of the entry notional. Leave it at 0 to size from the stop alone. Break-even move is that same percent.</p>
+<h3>Why is the size rounded down?</h3><p>So the position risks no more than the dollar amount you set, including any costs you typed. Rounding down can make the actual risk smaller than that amount. You still have to check your broker&#x27;s minimum size.</p>
 <h3>Is a worked example on this page a trade to copy?</h3><p>No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything.</p>
 </div></main>
 <footer class="site"><div class="wrap">

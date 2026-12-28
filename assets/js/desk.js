@@ -317,7 +317,16 @@ function tabs() {
 async function init() {
   buildCards(); sweepOptions(); tabs();
   for (const [t, code, label] of AGENTS) $('#d-agents').append(el('li', { id: 'ag-' + t }, el('span', { class: 'dot idle', 'aria-hidden': 'true' }), el('b', {}, code), el('span', { class: 'muted' }, ' ' + label), el('span', { class: 'ag-n' }, 'idle')));
-  [plan, presets] = await Promise.all([getPlan(), api('/api/desk/presets').then(x => x.presets).catch(() => null)]);
+  const FALLBACK_PRESETS = {
+    conservative: {
+      copy_trigger: { enabled: true, min_buy_usd: 20 }, floor: { enabled: true, min_market_cap: 10000 },
+      sizing: { enabled: true, mode: 'risk_pct', risk_pct: 1, test_bet_pct: 0, max_pct_of_mc: 0.5, max_equity_pct: 20 },
+      stop: { enabled: true, pct: 10 }, take_profit: { enabled: true, first_mult: 1.2, first_frac: 0.5, final_mult: 1.4 },
+      trail: { enabled: false, activate_pct: 5, trail_pct: 10 }, headline: { enabled: false, wait_close_in_favor: true, leverage: 1, margin_stop_pct: 10, trail_after_pct: 10, trail_pct: 5, max_hours: 3, flat_by_hour_utc: 7 },
+      time_limits: { enabled: true, max_hours: 4 },
+    },
+  };
+  [plan, presets] = await Promise.all([getPlan(), api('/api/desk/presets').then(x => x.presets).catch(() => FALLBACK_PRESETS)]);
   const L = plan.limits || {};
   $('#d-plan').textContent = (plan.signedIn ? TIER_NAME[plan.tier] + ' plan' : 'Not signed in (guest)') + ': ' + (L.desk_csv ? 'CSV or DEMO replay, up to ' + Number(L.desk_max_bars).toLocaleString() + ' bars, ' + L.desk_runs_per_day + ' replays a day.' : 'DEMO replay only' + (plan.signedIn ? ', ' + L.desk_runs_per_day + ' replays a day.' : '. Sign in for a saved rule set.'));
   $('#d-csv-row').classList.toggle('locked', !L.desk_csv);

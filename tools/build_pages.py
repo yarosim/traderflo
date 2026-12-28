@@ -23,7 +23,8 @@ CRUMB_NAMES = {
     "terms/": "Terms", "privacy/": "Privacy", "risk/": "Risk disclosure",
 }
 SITEMAP = []
-LASTMOD = "2026-12-09"
+LASTMOD = "2026-12-28"
+AUTH_PATHS = {"watchlist/", "journal/", "backtest/", "desk/", "pricing/", "account/"}
 
 def esc(s):
     return html.escape(s, quote=True)
@@ -93,9 +94,13 @@ def page(path, title, desc, body, script=None, crumbs=None, ld_extra=None, faqs=
         crumbs = [("Home", ""), (CRUMB_NAMES[path], None)]
     current = lambda p: p == path or (p == "guides/" and path.startswith("guides/"))
     nav = "".join('<a href="%s%s"%s>%s</a>' % (base, p, ' aria-current="page"' if current(p) else "", n) for p, n in NAV)
-    scripts = '<script src="%sassets/js/vendor/supabase-2.120.0.js" defer>%s\n<script type="module" src="%sassets/js/core.js">%s' % (base, END, base, END)
+    needs_auth = path in AUTH_PATHS
+    if needs_auth:
+        scripts = '<script src="%sassets/js/vendor/supabase-2.120.0.js" defer>%s\n<script type="module" src="%sassets/js/core.js">%s' % (base, END, base, END)
+    else:
+        scripts = ''
     if script:
-        scripts += '\n<script type="module" src="%sassets/js/%s">%s' % (base, script, END)
+        scripts += ('\n' if scripts else '') + '<script type="module" src="%sassets/js/%s">%s' % (base, script, END)
     scripts += '\n<script src="%sassets/js/utm.js" defer>%s' % (base, END)
     graph = list(ld_extra or [])
     if crumbs:
@@ -134,6 +139,7 @@ def page(path, title, desc, body, script=None, crumbs=None, ld_extra=None, faqs=
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{OG_IMAGE}">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="{base}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{base}assets/css/style.css">
@@ -145,9 +151,9 @@ def page(path, title, desc, body, script=None, crumbs=None, ld_extra=None, faqs=
 <header class="site"><div class="wrap">
 <a class="brand" href="{base}">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main">{nav}</nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="{base}account/">Sign in</a> <a href="{base}account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap">{RISK} <a href="{base}risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap">{RISK} <a href="{base}risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 {body}
 </div></main>
@@ -210,7 +216,7 @@ page("", HOME_TITLE, HOME_DESC,
 <div class="grid g3">
 <div class="card"><h3>Position-size calculator</h3><p>Shares, coins, forex lots or futures contracts from your account size, risk % and stop distance, with reward-to-risk and margin.</p><a href="calculator/">Open the calculator</a></div>
 <div class="card"><h3>Trade journal</h3><p>Log entries, stops, exits and fees. TraderFlo works out P&amp;L, R-multiples, win rate and averages. Import or export CSV any time.</p><a href="journal/">Open the journal</a></div>
-<div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with fees.</p><a href="backtest/">Open the backtester</a></div>
+<div class="card"><h3>Backtester</h3><p>Test SMA crossover (and on paid plans EMA, RSI and breakout rules) on a CSV of your own price data. No look-ahead: signals fill at the next bar's open, with commission and slippage. Results show gross versus net.</p><a href="backtest/">Open the backtester</a></div>
 <div class="card"><h3>Strategy Desk (paper only)</h3><p>Write entry and exit rules as cards, then replay them minute by minute on a labelled DEMO session or your own CSV. See every paper order, every skipped entry and why.</p><a href="desk/">Open the Strategy Desk</a></div>
 <div class="card"><h3>Live markets</h3><p>Interactive charts and screeners for US stocks, ETFs, forex and crypto, from TradingView's free widgets.</p><a href="markets/">Open markets</a></div>
 <div class="card"><h3>Watchlist</h3><p>Save the symbols you follow and see live quotes in one place.</p><a href="watchlist/">Open the watchlist</a></div>
@@ -229,7 +235,7 @@ page("", HOME_TITLE, HOME_DESC,
 <p>Free works fully today. Pro and Elite raise the limits and add advanced analytics; they open soon. This page does not offer a paid checkout.</p>
 {TIERS_TABLE}
 <p><a href="pricing/">See pricing</a></p>
-<div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical and leave out slippage, taxes and liquidity.</p></div>""", "home.js", mid=False, ld_extra=[
+<div class="notice"><p><strong>No signals, no promises.</strong> TraderFlo never tells you what to buy or sell and makes no claims about profits. Backtest results are hypothetical. They can include the commission and slippage you type, and they still leave out taxes and liquidity.</p></div>""", "home.js", mid=False, ld_extra=[
     {"@type": "WebSite", "name": "TraderFlo", "url": SITE, "description": HOME_DESC,
      "publisher": {"@id": SITE + "#org"}},
     {"@type": "Organization", "@id": SITE + "#org", "name": "TraderFlo", "url": SITE,
@@ -264,13 +270,14 @@ CALC_FAQ = [
  ("Which markets can it size?",
   "Stocks and ETFs in shares, crypto rounded down to the decimal places you set, forex in lots from pip size and lot units, and futures in contracts from the point value you enter."),
  ("How is the size worked out?",
-  "Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by how much one unit loses if price goes from the entry to the stop. The result is rounded down."),
+  "Dollar risk is your account balance times the risk percent. Size is that dollar risk divided by the stop distance plus any optional round-trip fees and slippage. The result is rounded down."),
  ("Is the result financial advice or a promise of profit?",
   "No. It is educational arithmetic. It does not tell you whether to take a trade. Check your broker's contract size, fees, and margin rules before you trade. Trading can lose money, including more than you deposit if you use leverage."),
 ]
 page("calculator/", "Position-size and risk calculator | TraderFlo", "Free position-size calculator for stocks, crypto, forex lots and futures contracts, from account size, risk % and stop.",
  """<h1>Position-size and risk calculator</h1>
 <p class="lead">Size a trade from the most you are willing to lose. Works without an account. Nothing you type leaves your browser.</p>
+<p class="sim-label"><strong>Simulated, not financial advice.</strong> This calculator is educational arithmetic. It does not place orders.</p>
 """ + tool_cta("../") + """
 <p>The longer explanation, with a worked example for stocks, forex, and crypto, is in the <a href="../guides/position-size-calculator/">position-size guide</a>.</p>
 <form id="calc" class="card" novalidate>
@@ -284,14 +291,16 @@ page("calculator/", "Position-size and risk calculator | TraderFlo", "Free posit
 <div><label for="c-stop">Stop-loss price</label><input id="c-stop" type="number" inputmode="decimal" min="0" step="any" value="95"></div>
 <div><label for="c-target">Target price (optional)</label><input id="c-target" type="number" inputmode="decimal" min="0" step="any" value="110"></div>
 <div><label for="c-leverage">Leverage (optional, e.g. 2)</label><input id="c-leverage" type="number" inputmode="decimal" min="0" step="any"></div>
+<div><label for="c-costs">Fees + slippage, round trip (% of entry, optional)</label><input id="c-costs" type="number" inputmode="decimal" min="0" step="any" value="0"></div>
 </div>
-<div class="row" data-for="crypto"><div><label for="c-decimals">Decimal places allowed by your exchange</label><input id="c-decimals" type="number" min="0" max="8" step="1" value="4"></div></div>
-<div class="row" data-for="forex">
+<p class="muted">Leave fees + slippage at 0 to size from the stop alone. A value of 1 means 1% of the entry notional for the whole round trip. Break-even move is that same percent: the price has to move that far just to cover the costs you typed. Simulated, not financial advice.</p>
+<div class="row hidden" data-for="crypto"><div><label for="c-decimals">Decimal places allowed by your exchange</label><input id="c-decimals" type="number" min="0" max="8" step="1" value="4"></div></div>
+<div class="row hidden" data-for="forex">
 <div><label for="c-pip">Pip size (0.0001; 0.01 for JPY pairs)</label><input id="c-pip" type="number" step="any" value="0.0001"></div>
 <div><label for="c-lot">Units per standard lot</label><input id="c-lot" type="number" step="any" value="100000"></div>
 <div><label for="c-conv">Quote-to-account currency rate (1 if quote is your currency)</label><input id="c-conv" type="number" step="any" value="1"></div>
 </div>
-<div class="row" data-for="futures"><div><label for="c-pointvalue">Point value per contract (e.g. ES 50, NQ 20, CL 1000)</label><input id="c-pointvalue" type="number" step="any" value="50"></div></div>
+<div class="row hidden" data-for="futures"><div><label for="c-pointvalue">Point value per contract (e.g. ES 50, NQ 20, CL 1000)</label><input id="c-pointvalue" type="number" step="any" value="50"></div></div>
 <button class="btn" type="submit">Calculate</button>
 </form>
 <h2>Result</h2>
@@ -301,6 +310,7 @@ page("calculator/", "Position-size and risk calculator | TraderFlo", "Free posit
 
 page("journal/", "Trade journal with P&L stats | TraderFlo", "Log trades, track P&L, R-multiples and win rate. Free plan: 30 new trades per month. CSV import and export.",
  """<h1>Trade journal</h1>
+<p class="sim-label"><strong>Simulated, not financial advice.</strong> The journal records trades you type. It does not connect to a broker.</p>
 """ + tool_cta("../") + """
 <p>What each field means, and how an R-multiple is calculated from entry, stop, and exit, is in the <a href="../guides/trading-journal-r-multiple/">journal and R-multiple guide</a>.</p>
 <div id="j-signed-out" class="notice"><p><a href="../account/#signup">Create a free account</a> or <a href="../account/">sign in</a> to keep a private trade journal. Only you can see your trades.</p></div>
@@ -318,8 +328,16 @@ page("journal/", "Trade journal with P&L stats | TraderFlo", "Log trades, track 
 <div><label for="j-entry">Entry price</label><input id="j-entry" name="entry_price" type="number" step="any" min="0" required></div>
 <div><label for="j-stop">Stop price (for R)</label><input id="j-stop" name="stop_price" type="number" step="any" min="0"></div>
 <div><label for="j-exit">Exit price (blank if open)</label><input id="j-exit" name="exit_price" type="number" step="any" min="0"></div>
-<div><label for="j-fees">Fees and commissions</label><input id="j-fees" name="fees" type="number" step="any" min="0" value="0"></div>
+<div><label for="j-fees">Other fees (account currency)</label><input id="j-fees" name="fees" type="number" step="any" min="0" value="0"></div>
 </div>
+<div class="row">
+<div><label for="j-commission-pct">Commission per side (%)</label><input id="j-commission-pct" name="commission_pct" type="number" step="any" min="0" value="0.10"></div>
+<div><label for="j-commission-fixed">Fixed commission per side</label><input id="j-commission-fixed" name="commission_fixed" type="number" step="any" min="0" value="0"></div>
+<div><label for="j-slippage-pct">Slippage per side (%)</label><input id="j-slippage-pct" name="slippage_pct" type="number" step="any" min="0" value="0.05"></div>
+</div>
+<p class="muted">Defaults are assumptions: 0.10% commission per side (Binance Regular User spot schedule), 0 fixed commission, and 0.05% slippage per side as a placeholder. Replace them with your own costs. Stored P&amp;L is net of these costs plus other fees.</p>
+<p><button id="j-fill-costs" class="btn small secondary" type="button">Estimate costs for this row</button></p>
+<p id="j-cost-preview" class="muted" aria-live="polite"></p>
 <div class="row">
 <div><label for="j-opened">Opened</label><input id="j-opened" name="opened_at" type="datetime-local"></div>
 <div><label for="j-closed">Closed</label><input id="j-closed" name="closed_at" type="datetime-local"></div>
@@ -338,20 +356,21 @@ page("journal/", "Trade journal with P&L stats | TraderFlo", "Log trades, track 
 <div class="table-wrap" tabindex="0" role="region" aria-label="Your trades"><table><thead><tr><th scope="col">Date</th><th scope="col">Symbol</th><th scope="col">Market</th><th scope="col">Side</th><th scope="col">Qty</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">P&amp;L</th><th scope="col">R</th><th scope="col">Actions</th></tr></thead><tbody id="j-rows"></tbody></table></div>
 </div>""", "journal.js")
 
-BT_DESC = "Backtest SMA, EMA, RSI and breakout rules on your own CSV price data. No look-ahead, fees included. Hypothetical results only."
+BT_DESC = "Backtest SMA, EMA, RSI and breakout rules on your own CSV price data. No look-ahead. Commission and slippage included. Hypothetical results only."
 BT_FAQ = [
  ("Does the SMA crossover test look ahead?",
   "No. The signal is read at a bar's close and the fill is the next bar's open."),
  ("Are fees included?",
-  "Yes. You set a fee per side in basis points, and that fee is subtracted when the position changes."),
+  "Yes. You set commission per side as a percent, an optional fixed commission per side, and slippage per side as a percent. Results show gross return, net return, cost drag, and the number of trades."),
  ("What price data does the backtest use?",
   "Only the CSV you upload or paste, or a labelled synthetic demo. TraderFlo does not supply a history of market prices."),
  ("Do the results predict what you will make?",
-  "No. Results are hypothetical. They leave out slippage, taxes, borrowing costs, and liquidity, and a rule that fit past bars can fail on new ones. This is not a recommendation to trade."),
+  "No. Results are hypothetical. They still leave out taxes, borrowing costs, and liquidity, and a rule that fit past bars can fail on new ones. This is not a recommendation to trade."),
 ]
 page("backtest/", "Strategy backtester | TraderFlo", BT_DESC,
  """<h1>Backtester</h1>
-<p class="lead">Test a simple long-only rule on daily or intraday bars you supply as CSV (columns: date, open, high, low, close). Signals are taken at a bar's close and filled at the next bar's open, with your fee per side.</p>
+<p class="lead">Test a simple long-only rule on daily or intraday bars you supply as CSV (columns: date, open, high, low, close). Signals are taken at a bar's close and filled at the next bar's open, with your commission and slippage.</p>
+<p class="sim-label"><strong>Simulated, not financial advice.</strong> Backtest output is hypothetical. It is not a live order and not a forecast.</p>
 """ + tool_cta("../") + """
 <p>How the SMA crossover fill and the fee work is written out in the <a href="../guides/sma-crossover-backtest/">SMA crossover guide</a>.</p>
 <div id="bt-signed-out" class="notice hidden"><p>Backtests run on our server so plan limits can be enforced. <a href="../account/#signup">Create a free account</a> (3 backtests a day) or <a href="../account/">sign in</a>.</p></div>
@@ -366,16 +385,20 @@ page("backtest/", "Strategy backtester | TraderFlo", BT_DESC,
 </div>
 <form id="bt-form" class="card"><h2>2. Strategy</h2>
 <div class="row"><div><label for="bt-strategy">Strategy</label><select id="bt-strategy"><option value="sma_cross">SMA crossover (all plans)</option><option value="ema_cross">EMA crossover (Pro, Elite)</option><option value="rsi_reversion">RSI mean reversion (Pro, Elite)</option><option value="donchian_breakout">Donchian breakout (Pro, Elite)</option></select></div>
-<div><label for="bt-fee">Fee per side (basis points; 10 = 0.10%)</label><input id="bt-fee" type="number" min="0" max="500" step="any" value="10"></div></div>
+<div><label for="bt-commission">Commission per side (%)</label><input id="bt-commission" type="number" min="0" max="5" step="any" value="0.10"></div>
+<div><label for="bt-fixed">Fixed commission per side</label><input id="bt-fixed" type="number" min="0" step="any" value="0"></div>
+<div><label for="bt-slip">Slippage per side (%)</label><input id="bt-slip" type="number" min="0" max="5" step="any" value="0.05"></div>
+<div><label for="bt-equity">Example start equity (for fixed commission)</label><input id="bt-equity" type="number" min="1" step="any" value="10000"></div></div>
+<p class="muted">Defaults are documented assumptions, not your broker's schedule: 0.10% commission per side, 0 fixed commission, 0.05% slippage per side, and 10,000 example equity used only to apply a fixed dollar commission. The existing 10 basis-point fee is the same 0.10% commission.</p>
 <div id="bt-params" class="row"></div>
-<p><input id="bt-sweep" type="checkbox"> <label for="bt-sweep" class="muted" class="inline">Parameter sweep (Elite, up to 100 combinations)</label></p>
+<p><input id="bt-sweep" type="checkbox"> <label for="bt-sweep" class="inline">Parameter sweep (Elite, up to 100 combinations)</label></p>
 <div id="bt-sweep-fields" class="row hidden"></div>
 <button id="bt-run" class="btn" type="submit">Run backtest</button>
 </form>
 </div>
 <p id="bt-msg" class="msg" role="status" aria-live="polite"></p>
 <div id="bt-out" aria-live="polite"></div>
-<div class="notice"><p><strong>Hypothetical results.</strong> Backtests ignore slippage, spreads beyond your fee, taxes, borrowing costs and liquidity, and assume fills at the open. A rule that worked on past data may not work in the future. This is not a recommendation to trade.</p></div>""", "backtest.js",
+<div class="notice"><p><strong>Hypothetical results.</strong> Backtests apply the commission and slippage you type, then still ignore taxes, borrowing costs and liquidity. Fills start from the next open and are then moved by slippage. A rule that worked on past data may not work in the future. Simulated, not financial advice.</p></div>""", "backtest.js",
  faqs=BT_FAQ, ld_extra=[ld_app("TraderFlo backtester", BT_DESC, SITE + "backtest/")])
 
 DESK_DESC = "Build copy-trigger, stop, take-profit, trailing and headline rules, then replay them on DEMO data or your own CSV. Paper simulation only."
@@ -497,7 +520,7 @@ page("risk/", "Risk disclosure | TraderFlo", "Trading involves substantial risk 
 <h2>Educational tools only</h2>
 <p>TraderFlo provides calculators, a journal, a backtester and third-party market widgets for education and record-keeping. Nothing on TraderFlo is investment, financial, legal or tax advice, a recommendation, or an offer or solicitation to buy or sell any instrument. TraderFlo does not provide buy or sell signals and does not know your financial situation, objectives or risk tolerance. Consider speaking with a licensed professional before you trade.</p>
 <h2>Hypothetical and past results</h2>
-<p>Backtest results are hypothetical. They are produced with the benefit of hindsight, on data you supply, and do not account for slippage, spreads, market impact, liquidity, taxes, borrowing costs, outages or the emotional pressure of real trading. Past performance, whether actual or hypothetical, does not guarantee future results. Parameter sweeps in particular can find settings that fit past noise and fail on new data.</p>
+<p>Backtest results are hypothetical. They are produced with the benefit of hindsight, on data you supply. The backtester can apply the commission and slippage you type. It still does not account for market impact, liquidity, taxes, borrowing costs, outages or the emotional pressure of real trading. Past performance, whether actual or hypothetical, does not guarantee future results. Parameter sweeps in particular can find settings that fit past noise and fail on new data.</p>
 <h2>Strategy Desk and high-risk instruments</h2>
 <p>The Strategy Desk is a paper simulator. It never connects to a broker, exchange or wallet and never places orders. Its DEMO session is invented data. Copy-trading, newly launched tokens ("memecoins") and leveraged products are extremely high risk: prices can gap through stops, liquidity can disappear, and leverage can wipe out your whole margin in minutes. The "aggressive example" preset exists to show how quickly such rules can lose money; it is not a recommendation.</p>
 <h2>Market data</h2>
@@ -580,9 +603,9 @@ POS_FAQ = [
  ("Do I need an account to use the calculator?",
   "No. The position-size calculator runs in your browser. Nothing you type is sent to a server."),
  ("Does the calculator include fees?",
-  "No. The size is based on the stop distance you enter. Fees, spread, and slippage can make the loss at the stop larger than this figure."),
+  "Only if you type them. The optional fees + slippage field is a round-trip percent of the entry notional. Leave it at 0 to size from the stop alone. Break-even move is that same percent."),
  ("Why is the size rounded down?",
-  "So the position risks no more than the dollar amount you set, before fees. Rounding down can make the actual risk smaller than that amount. You still have to check your broker's minimum size."),
+  "So the position risks no more than the dollar amount you set, including any costs you typed. Rounding down can make the actual risk smaller than that amount. You still have to check your broker's minimum size."),
  ("Is a worked example on this page a trade to copy?",
   "No. The numbers are chosen so you can follow the arithmetic. They are not a recommendation to buy or sell anything."),
 ]
@@ -600,6 +623,7 @@ guide("position-size-calculator", "Position size",
 <h2>Stocks and ETFs</h2>
 <p>Shares equal dollar risk divided by the stop distance, rounded down to a whole share. Direction is long when the stop is below the entry, and short when the stop is above it. The formula uses the distance either way.</p>
 <p>Worked arithmetic, not a trade idea: balance 10,000, risk 1 percent, so dollar risk is 100. Entry 50, stop 48, distance 2. Shares = floor(100 / 2) = 50. Position value at the entry is 50 times 50, which is 2,500. Actual risk at the stop is 100, before fees. Nothing here says to buy 50 shares of any stock.</p>
+<p>Example with costs, still not a trade: same inputs, plus 1 percent round-trip fees and slippage. Cost per share is 0.50. Risk per share is 2.50. Shares = floor(100 / 2.50) = 40. Break-even move is 1 percent. These figures are labelled examples so you can check the calculator.</p>
 <h2>Crypto</h2>
 <p>The division is the same as for stocks. The size is then rounded down to the number of decimal places the exchange allows, from 0 to 8. You set that number. If the exchange only allows whole coins, a small dollar risk can round to zero. That means the risk budget is smaller than one coin at that stop. Widen the risk percent or use a closer stop only if that stop still matches your plan. The calculator will not invent a fractional coin your exchange rejects.</p>
 <h2>Forex</h2>
@@ -610,7 +634,7 @@ guide("position-size-calculator", "Position size",
 <p>Contracts equal dollar risk divided by (stop distance in points times the point value of one contract), rounded down. You type the point value. The form's placeholder mentions 50, 20, and 1000 only as examples of how contract specs are written. Confirm the spec with your broker. A wrong point value produces a wrong size.</p>
 <h2>What the number leaves out</h2>
 <ul>
-<li>Fees, spread, and slippage. The loss at a real fill can be larger than the stop distance.</li>
+<li>Fees, spread, and slippage, unless you type a round-trip percent into the optional cost field. A real fill can still be worse than that assumption.</li>
 <li>Gaps. Price can trade through the stop, especially on the open or in a thin market.</li>
 <li>Margin and leverage. The optional leverage field estimates margin as position value divided by leverage. It does not make the trade safer. With leverage you can lose more than you deposit.</li>
 <li>Whether the trade is a good idea. The calculator never sees a reason to enter.</li>
@@ -648,7 +672,7 @@ guide("trading-journal-r-multiple", "Journal and R",
 <tr><th scope="row">Entry price</th><td>The price you filled at, not the price you hoped for.</td></tr>
 <tr><th scope="row">Stop price</th><td>The stop you planned. Required if you want an R-multiple. It can differ from the exit.</td></tr>
 <tr><th scope="row">Exit price</th><td>Leave blank while the trade is open.</td></tr>
-<tr><th scope="row">Fees and commissions</th><td>What you paid to get in and out. Zero is allowed. This is subtracted in P&amp;L only.</td></tr>
+<tr><th scope="row">Fees and commissions</th><td>Commission per side, optional fixed commission, slippage per side, and any other fees. The journal stores the total and subtracts it in P&amp;L only. Stats show gross P&amp;L, net P&amp;L, total cost drag, and the number of closed trades.</td></tr>
 <tr><th scope="row">Opened and closed</th><td>Times. Closed can stay empty on an open trade.</td></tr>
 <tr><th scope="row">Setup or tag</th><td>A short label you choose, up to 60 characters, so you can group trades later.</td></tr>
 <tr><th scope="row">Notes</th><td>Up to 2,000 characters. Facts you might argue with later: why you entered, whether you moved the stop.</td></tr>
@@ -673,13 +697,13 @@ SMA_FAQ = [
  ("Can the free backtest sell short?",
   "No. The position is either long or flat. When the fast average is not above the slow average, the test is flat."),
  ("What fee should I type?",
-  "The form asks for basis points per side. 10 means 0.10 percent, and 10 is the number already in the form. Use a number that matches your own costs. The test will not look up your broker's fee."),
+  "The form asks for commission per side as a percent. The default 0.10 matches the old 10 basis-point default. Use a number that matches your own costs. The test will not look up your broker's fee."),
  ("Will a good backtest tell me the rule will keep working?",
-  "No. The output is hypothetical. It leaves out slippage, taxes, and liquidity. A setting that fit old bars can fail on new ones. TraderFlo does not publish a sample profit for this rule."),
+  "No. The output is hypothetical. It can include the commission and slippage you type, and it still leaves out taxes and liquidity. A setting that fit old bars can fail on new ones. TraderFlo does not publish a sample profit for this rule."),
 ]
 guide("sma-crossover-backtest", "SMA backtest",
  "SMA crossover backtest with fees, no look-ahead | TraderFlo",
- "How the TraderFlo SMA crossover backtest reads a signal at the close and fills at the next open, with a fee per side. Hypothetical only. Not financial advice.",
+ "How the TraderFlo SMA crossover backtest reads a signal at the close and fills at the next open, with commission and slippage. Hypothetical only. Not financial advice.",
  """<h1>SMA crossover backtest with fees and no look-ahead</h1>
 <p class="lead">A simple moving average (SMA) is the average of the last N closing prices. A crossover test is long when a faster average is above a slower one. TraderFlo's <a href="../../backtest/">backtester</a> runs that rule on a CSV you supply. It does not download price history for you.</p>
 """ + tool_cta(G) + """
@@ -691,15 +715,17 @@ guide("sma-crossover-backtest", "SMA backtest",
 <p>The signal uses the close of a bar. The fill is the open of the next bar. The test never buys at the close that generated the signal, and it never uses a later bar to decide an earlier one. Inside the engine, the position wanted at the end of bar i is traded at the open of bar i+1.</p>
 <p>That still is not a live fill. A real open can gap, and a marketable order can pay the spread. The test assumes the open print.</p>
 """ + mid_cta(G) + """
-<h2>Fees</h2>
-<p>You set a fee per side in basis points. One basis point is 0.01 percent, so 10 basis points is 0.10 percent. The form starts at 10. When the position changes, equity is multiplied by (1 minus that fee). Entering and later exiting is two fees. The fee is capped at 500 basis points in the form so a typo cannot wipe the series by accident. The fee is not your broker's schedule unless you typed it that way.</p>
+<h2>Fees, slippage, and cost drag</h2>
+<p>You set commission per side as a percent, an optional fixed commission per side, and slippage per side as a percent. The commission default is 0.10 percent, which is the same as the earlier 10 basis-point default. That 0.10 percent matches Binance Regular User spot maker and taker fees on the public schedule at <a href="https://www.binance.com/en/fee/trading">binance.com/en/fee/trading</a>. It is an assumption, not a lookup of your account. Fixed commission defaults to 0. Slippage defaults to 0.05 percent per side as an educational placeholder. Investor.gov describes the bid-ask spread as a hidden trading cost: <a href="https://www.investor.gov/introduction-investing/investing-basics/glossary/bid-ask-spread">bid-ask spread</a>.</p>
+<p>When the position changes, the fill is moved against you by the slippage percent, then equity is multiplied by (1 minus the commission percent) and any fixed commission is subtracted using the example start equity. Entering and later exiting is two sides. The result shows gross return with costs set to zero, net return after costs, cost drag as gross minus net, and the number of trades.</p>
+<p>A public discussion of paper-trading costs is here: <a href="https://www.reddit.com/r/algotradingcrypto/comments/1y70i72/">r/algotradingcrypto thread</a>. This guide does not treat that thread as a TraderFlo result.</p>
 <h2>Your data</h2>
 <p>The CSV columns are date, open, high, low, and close. You can upload a file under 3 MB or paste the text. The server asks for at least 30 bars. On the free plan the cap is 1,000 bars and 3 backtests per 24 hours, and the only strategy is this SMA crossover. EMA, RSI, and Donchian tests are listed for Pro and Elite, which are not open yet. Use only data you have the right to use. The labelled synthetic demo is invented prices, so a result on it says nothing about a market.</p>
 <h2>What the test leaves out</h2>
 <ul>
-<li>Slippage and any spread beyond the fee you typed.</li>
+<li>Any spread or slippage beyond the percent you typed.</li>
 <li>Taxes, borrowing costs, and dividends.</li>
-<li>Liquidity. A size that is huge relative to the bar is still filled at the open in this test.</li>
+<li>Liquidity. A size that is huge relative to the bar is still filled at the slipped open in this test.</li>
 <li>Short sales, and any rule that is not a close-to-close moving-average comparison.</li>
 </ul>
 <p>Parameter sweeps, which try many lengths and sort them, are an Elite feature and are not open. Sorting past settings by what already happened is a way to fool yourself. Even a single run can do that. Read the result as a description of those bars, then read the <a href="../risk-per-trade/">risk-per-trade guide</a> before you think about size. The <a href="../../backtest/">backtester</a> requires a free account so the daily limit can be enforced. The calculator does not.</p>

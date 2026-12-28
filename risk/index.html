@@ -22,12 +22,12 @@
 <meta name="twitter:description" content="Trading involves substantial risk of loss. TraderFlo is educational software, not financial advice.">
 <meta name="twitter:image" content="https://yarosim.github.io/traderflo/assets/og.png">
 <meta name="twitter:image:alt" content="TraderFlo: free position-size calculator, journal, and backtester">
+<meta name="theme-color" content="#0b1220">
 <!-- Analytics is not enabled. A provider snippet needs a signup Simon has not made. Do not add a third-party script: CSP script-src is 'self', and external scripts must carry SRI. -->
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://yarosim.github.io/traderflo/"},{"@type":"ListItem","position":2,"name":"Risk disclosure"}]}]}</script>
-<script src="../assets/js/vendor/supabase-2.120.0.js" defer></script>
-<script type="module" src="../assets/js/core.js"></script>
+
 <script src="../assets/js/utm.js" defer></script>
 </head>
 <body>
@@ -35,9 +35,9 @@
 <header class="site"><div class="wrap">
 <a class="brand" href="../">Trader<span>Flo</span></a>
 <nav class="main" aria-label="Main"><a href="../">Home</a><a href="../markets/">Markets</a><a href="../watchlist/">Watchlist</a><a href="../calculator/">Risk calculator</a><a href="../journal/">Journal</a><a href="../backtest/">Backtester</a><a href="../desk/">Strategy Desk</a><a href="../guides/">Guides</a><a href="../pricing/">Pricing</a></nav>
-<div id="authbox" aria-live="polite"></div>
+<div id="authbox" aria-live="polite"><a href="../account/">Sign in</a> <a href="../account/#signup" class="btn small">Start free</a></div>
 </div></header>
-<div class="risk" role="note"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></div>
+<aside class="risk" aria-label="Risk disclosure"><div class="wrap"><strong>Educational tools, not financial advice.</strong> Trading involves risk of loss, including more than you invest with leverage. Past or hypothetical results do not guarantee future results. <a href="../risk/">Risk disclosure</a></div></aside>
 <main id="main"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Risk disclosure</span></nav>
 <h1>Risk disclosure</h1>
@@ -46,7 +46,7 @@
 <h2>Educational tools only</h2>
 <p>TraderFlo provides calculators, a journal, a backtester and third-party market widgets for education and record-keeping. Nothing on TraderFlo is investment, financial, legal or tax advice, a recommendation, or an offer or solicitation to buy or sell any instrument. TraderFlo does not provide buy or sell signals and does not know your financial situation, objectives or risk tolerance. Consider speaking with a licensed professional before you trade.</p>
 <h2>Hypothetical and past results</h2>
-<p>Backtest results are hypothetical. They are produced with the benefit of hindsight, on data you supply, and do not account for slippage, spreads, market impact, liquidity, taxes, borrowing costs, outages or the emotional pressure of real trading. Past performance, whether actual or hypothetical, does not guarantee future results. Parameter sweeps in particular can find settings that fit past noise and fail on new data.</p>
+<p>Backtest results are hypothetical. They are produced with the benefit of hindsight, on data you supply. The backtester can apply the commission and slippage you type. It still does not account for market impact, liquidity, taxes, borrowing costs, outages or the emotional pressure of real trading. Past performance, whether actual or hypothetical, does not guarantee future results. Parameter sweeps in particular can find settings that fit past noise and fail on new data.</p>
 <h2>Strategy Desk and high-risk instruments</h2>
 <p>The Strategy Desk is a paper simulator. It never connects to a broker, exchange or wallet and never places orders. Its DEMO session is invented data. Copy-trading, newly launched tokens ("memecoins") and leveraged products are extremely high risk: prices can gap through stops, liquidity can disappear, and leverage can wipe out your whole margin in minutes. The "aggressive example" preset exists to show how quickly such rules can lose money; it is not a recommendation.</p>
 <h2>Market data</h2>
