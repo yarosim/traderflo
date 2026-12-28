@@ -57,11 +57,12 @@ jobs:
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/traderflo-http.log 2>&1 &
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then echo "static server ready"; break; fi
+            echo "waiting for static server ($i)"
             sleep 1
           done
           curl -fsS http://127.0.0.1:8765/ >/dev/null
-          npx playwright test --reporter=list
+          timeout 180 npx playwright test --reporter=list
       - name: Link check (lychee)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

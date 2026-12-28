@@ -7,6 +7,6 @@
     "build": "python3 tools/build_pages.py"
   },
   "devDependencies": {
-    "@playwright/test": "1.49.1"
+    "@playwright/test": "1.66.1"
   }
 }
